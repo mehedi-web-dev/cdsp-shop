@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import { AuthServiceError, type AuthErrorKind } from "@/services/authService";
 
 export const MAX_IMAGE_SIZE_BYTES = 32 * 1024 * 1024; // 32 MB
@@ -28,17 +29,6 @@ export function validateImageFile(file: File): string | null {
   }
 
   return null;
-}
-
-function getApiBaseUrl(): string {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!baseUrl) {
-    throw new AuthServiceError(
-      "NEXT_PUBLIC_API_URL is not configured in .env.local.",
-      "CONFIG_ERROR"
-    );
-  }
-  return baseUrl.replace(/\/+$/, "");
 }
 
 interface UploadImageResponse {

@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import type {
   AuthResponse,
   BackendValidationIssue,
@@ -6,17 +7,6 @@ import type {
   RegisterPayload,
   User,
 } from "@/types/auth";
-
-function getApiBaseUrl(): string {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!baseUrl) {
-    throw new AuthServiceError(
-      "NEXT_PUBLIC_API_URL is not configured in .env.local.",
-      "CONFIG_ERROR"
-    );
-  }
-  return baseUrl.replace(/\/+$/, "");
-}
 
 export type AuthErrorKind =
   | "AUTH_ERROR"

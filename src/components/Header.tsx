@@ -48,7 +48,7 @@ export function Header({ cartCount, wishlistCount }: HeaderProps) {
 
           {/* Right: Search (desktop) + Action icons */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            <div className="hidden w-44 lg:w-48 xl:w-64 md:block">
+            <div className="hidden w-44 lg:w-48 xl:w-52 2xl:w-64 md:block">
               <SearchBar />
             </div>
 

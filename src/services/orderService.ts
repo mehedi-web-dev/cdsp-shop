@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import { AuthServiceError, type AuthErrorKind } from "@/services/authService";
 import type { BackendValidationIssue } from "@/types/auth";
 import type {
@@ -6,17 +7,6 @@ import type {
   Order,
   OrderResponse,
 } from "@/types/order";
-
-function getApiBaseUrl(): string {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!baseUrl) {
-    throw new AuthServiceError(
-      "NEXT_PUBLIC_API_URL is not configured in .env.local.",
-      "CONFIG_ERROR"
-    );
-  }
-  return baseUrl.replace(/\/+$/, "");
-}
 
 async function requestOrder<T>(
   endpoint: string,

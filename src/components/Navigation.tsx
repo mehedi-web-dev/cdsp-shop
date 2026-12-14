@@ -35,7 +35,7 @@ export function Navigation({
   return (
     <nav
       aria-label="Primary navigation"
-      className="hidden items-center gap-4 xl:gap-6 lg:flex"
+      className="hidden items-center gap-4 2xl:gap-6 lg:flex"
     >
       {NAV_ITEMS.map((item) => (
         <Link

@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import type { Category, Product } from "@/types/shop";
 
 interface ApiCategory {
@@ -22,12 +23,6 @@ interface ApiProduct {
   category?: ApiCategory | string;
   isFeatured?: boolean;
   isActive?: boolean;
-}
-
-function getApiBaseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-  ).replace(/\/+$/, "");
 }
 
 function inferVisualType(categoryName: string, slug: string): Product["visualType"] {

@@ -12,18 +12,8 @@ import type {
   AdminProductsQuery,
 } from "@/types/admin";
 import type { BackendValidationIssue } from "@/types/auth";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import type { Order, OrderStatus, PaymentStatus } from "@/types/order";
-
-function getApiBaseUrl(): string {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!baseUrl) {
-    throw new AuthServiceError(
-      "NEXT_PUBLIC_API_URL is not configured in .env.local.",
-      "CONFIG_ERROR"
-    );
-  }
-  return baseUrl.replace(/\/+$/, "");
-}
 
 async function requestAdmin<T>(
   endpoint: string,
