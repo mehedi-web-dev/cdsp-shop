@@ -100,10 +100,20 @@ export async function listAdminProducts(
 }
 
 export async function getAdminProductById(
-  id: string
+  productId: string
 ): Promise<AdminProduct | null> {
-  const { products } = await listAdminProducts({ limit: 100, page: 1 });
-  return products.find((item) => item._id === id) ?? null;
+  try {
+    const res = await requestAdmin<{
+      success: boolean;
+      data: { product: AdminProduct | null };
+    }>(`/admin/products/${encodeURIComponent(productId)}`);
+    return res.data.product ?? null;
+  } catch (error) {
+    if (error instanceof AuthServiceError && error.statusCode === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function createAdminProduct(
