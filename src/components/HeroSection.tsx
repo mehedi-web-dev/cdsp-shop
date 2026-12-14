@@ -88,7 +88,7 @@ export function HeroSection() {
       className="relative overflow-hidden bg-[#0F1E3D] text-white"
     >
       {/* Slides Viewport */}
-      <div className="relative min-h-[440px] w-full sm:min-h-[500px] lg:min-h-[540px]">
+      <div className="relative h-[460px] w-full overflow-hidden sm:h-[520px] lg:h-[560px]">
         {HERO_SLIDES.map((slide, index) => {
           const isActive = index === activeIndex;
           const isCentered = slide.align === "center";
@@ -97,10 +97,10 @@ export function HeroSection() {
             <div
               key={slide.id}
               aria-hidden={!isActive}
-              className={`absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${
+              className={`absolute inset-0 h-full w-full transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${
                 isActive
-                  ? "z-10 opacity-100"
-                  : "pointer-events-none z-0 opacity-0"
+                  ? "visible z-10 opacity-100"
+                  : "invisible pointer-events-none z-0 opacity-0"
               }`}
             >
               <Image
@@ -250,7 +250,7 @@ export function HeroSection() {
       </div>
 
       {/* Storefront Trust Strip */}
-      <div className="border-t border-white/10 bg-[#0A1429]">
+      <div className="relative z-20 border-t border-white/10 bg-[#0A1429]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-3 text-xs font-medium text-zinc-300 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-2">
             <Truck className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
