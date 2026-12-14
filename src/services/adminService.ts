@@ -2,6 +2,8 @@ import { AuthServiceError, type AuthErrorKind } from "@/services/authService";
 import type {
   AdminCategory,
   AdminCategoryPayload,
+  AdminCustomer,
+  AdminCustomersQuery,
   AdminDashboardStats,
   AdminOrdersQuery,
   AdminPagination,
@@ -85,13 +87,16 @@ async function requestAdmin<T>(
   return data as T;
 }
 
-// Products
+// Products (Admin listing includes active & inactive)
 export async function listAdminProducts(
   query: AdminProductsQuery = {}
 ): Promise<{ products: AdminProduct[]; pagination: AdminPagination }> {
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
   if (query.category) params.set("category", query.category);
+  if (query.isActive !== undefined) {
+    params.set("isActive", String(query.isActive));
+  }
   if (query.page) params.set("page", String(query.page));
   if (query.limit) params.set("limit", String(query.limit));
   if (query.sort) params.set("sort", query.sort);
@@ -100,7 +105,7 @@ export async function listAdminProducts(
   const res = await requestAdmin<{
     success: boolean;
     data: { products: AdminProduct[]; pagination: AdminPagination };
-  }>(`/products${qs ? `?${qs}` : ""}`);
+  }>(`/admin/products${qs ? `?${qs}` : ""}`);
   return res.data;
 }
 
@@ -144,12 +149,12 @@ export async function deleteAdminProduct(id: string): Promise<void> {
   });
 }
 
-// Categories
+// Categories (Admin listing includes active & inactive)
 export async function listAdminCategories(): Promise<AdminCategory[]> {
   const res = await requestAdmin<{
     success: boolean;
-    data: { categories: AdminCategory[] };
-  }>("/categories");
+    data: { categories: AdminCategory[]; pagination?: AdminPagination };
+  }>("/admin/categories?limit=100");
   return res.data.categories;
 }
 
@@ -241,23 +246,69 @@ export async function updateAdminOrderPaymentStatus(
   return res.data.order;
 }
 
+// Customers
+export async function listAdminCustomers(
+  query: AdminCustomersQuery = {}
+): Promise<{ customers: AdminCustomer[]; pagination: AdminPagination }> {
+  const params = new URLSearchParams();
+  if (query.search) params.set("search", query.search);
+  if (query.isActive !== undefined) {
+    params.set("isActive", String(query.isActive));
+  }
+  if (query.page) params.set("page", String(query.page));
+  if (query.limit) params.set("limit", String(query.limit));
+  if (query.sort) params.set("sort", query.sort);
+
+  const qs = params.toString();
+  const res = await requestAdmin<{
+    success: boolean;
+    data: { customers: AdminCustomer[]; pagination: AdminPagination };
+  }>(`/admin/customers${qs ? `?${qs}` : ""}`);
+  return res.data;
+}
+
+export async function getAdminCustomerById(
+  id: string
+): Promise<AdminCustomer> {
+  const res = await requestAdmin<{
+    success: boolean;
+    data: { customer: AdminCustomer };
+  }>(`/admin/customers/${encodeURIComponent(id)}`);
+  return res.data.customer;
+}
+
+export async function updateAdminCustomerStatus(
+  id: string,
+  isActive: boolean
+): Promise<AdminCustomer> {
+  const res = await requestAdmin<{
+    success: boolean;
+    data: { customer: AdminCustomer };
+  }>(`/admin/customers/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ isActive }),
+  });
+  return res.data.customer;
+}
+
 // Dashboard Statistics
 export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
   const [
-    productsRes,
+    allProductsRes,
+    activeProductsRes,
     categories,
     allOrdersRes,
     pendingOrdersRes,
     deliveredOrdersRes,
   ] = await Promise.all([
-    listAdminProducts({ limit: 100, page: 1 }),
+    listAdminProducts({ limit: 1, page: 1 }),
+    listAdminProducts({ isActive: true, limit: 1, page: 1 }),
     listAdminCategories(),
     listAdminOrders({ limit: 5, page: 1 }),
     listAdminOrders({ orderStatus: "pending", limit: 1, page: 1 }),
     listAdminOrders({ orderStatus: "delivered", limit: 100, page: 1 }),
   ]);
 
-  const activeProducts = productsRes.products.filter((p) => p.isActive).length;
   const deliveredSalesTotal =
     deliveredOrdersRes.pagination.total <= 100
       ? Math.round(
@@ -269,8 +320,8 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       : null;
 
   return {
-    totalProducts: productsRes.pagination.total,
-    activeProducts,
+    totalProducts: allProductsRes.pagination.total,
+    activeProducts: activeProductsRes.pagination.total,
     totalCategories: categories.length,
     totalOrders: allOrdersRes.pagination.total,
     pendingOrders: pendingOrdersRes.pagination.total,

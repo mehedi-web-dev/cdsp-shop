@@ -8,6 +8,7 @@ import {
   Package,
   ShoppingBag,
   Store,
+  Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +21,7 @@ const ADMIN_NAV = [
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
+  { label: "Customers", href: "/admin/customers", icon: Users },
 ];
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {

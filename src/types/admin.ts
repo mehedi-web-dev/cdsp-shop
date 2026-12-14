@@ -72,9 +72,29 @@ export interface AdminPagination {
 export interface AdminProductsQuery {
   search?: string;
   category?: string;
+  isActive?: boolean;
   page?: number;
   limit?: number;
   sort?: "newest" | "oldest" | "price_asc" | "price_desc" | "name_asc" | "name_desc";
+}
+
+export interface AdminCustomer {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminCustomersQuery {
+  search?: string;
+  isActive?: boolean;
+  page?: number;
+  limit?: number;
+  sort?: "newest" | "oldest" | "name_asc" | "name_desc";
 }
 
 export interface AdminOrdersQuery {

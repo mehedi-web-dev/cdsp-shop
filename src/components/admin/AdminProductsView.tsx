@@ -38,6 +38,7 @@ export function AdminProductsView() {
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [sort, setSort] = useState<AdminProductsQuery["sort"]>("newest");
   const [page, setPage] = useState(1);
 
@@ -66,6 +67,12 @@ export function AdminProductsView() {
     listAdminProducts({
       search: search.trim() || undefined,
       category: categoryFilter || undefined,
+      isActive:
+        statusFilter === "active"
+          ? true
+          : statusFilter === "inactive"
+            ? false
+            : undefined,
       sort,
       page,
       limit: 10,
@@ -89,7 +96,7 @@ export function AdminProductsView() {
     return () => {
       active = false;
     };
-  }, [search, categoryFilter, sort, page, reloadKey]);
+  }, [search, categoryFilter, statusFilter, sort, page, reloadKey]);
 
   const handleToggleActive = async (product: AdminProduct) => {
     setActionError(null);
@@ -144,7 +151,7 @@ export function AdminProductsView() {
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
@@ -180,6 +187,23 @@ export function AdminProductsView() {
               {cat.name}
             </option>
           ))}
+        </select>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setIsLoading(true);
+            setStatusFilter(
+              e.target.value as "all" | "active" | "inactive"
+            );
+            setPage(1);
+          }}
+          aria-label="Filter by status"
+          className="h-10 rounded-xl border border-zinc-200 bg-stone-50 px-3 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+        >
+          <option value="all">All Statuses</option>
+          <option value="active">Active Only</option>
+          <option value="inactive">Inactive Only</option>
         </select>
 
         <select
