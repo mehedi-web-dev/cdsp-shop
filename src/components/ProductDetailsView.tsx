@@ -47,6 +47,8 @@ export function ProductDetailsView({
   const hasSizes = (product.sizes?.length ?? 0) > 0;
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
+  const missingVariantSelection =
+    (hasSizes && !selectedSize) || (hasColors && !selectedColor);
   const [activeView, setActiveView] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
@@ -519,10 +521,10 @@ export function ProductDetailsView({
                 {/* Add to Cart */}
                 <button
                   type="button"
-                  disabled={!product.inStock || isAdding}
+                  disabled={!product.inStock || isAdding || missingVariantSelection}
                   onClick={() => void handleAddToCart()}
                   className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
-                    !product.inStock
+                    !product.inStock || missingVariantSelection
                       ? "cursor-not-allowed bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-500"
                       : justAdded
                         ? "bg-emerald-600 text-white"
