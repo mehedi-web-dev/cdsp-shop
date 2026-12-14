@@ -14,45 +14,51 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { useShop } from "@/context/ShopContext";
-import { AuthServiceError, fetchCurrentUser } from "@/services/authService";
-import type { User } from "@/types/auth";
+import { AuthServiceError } from "@/services/authService";
 
 export function AccountOverview() {
+  const { user, accessToken, refreshUser, logout } = useAuth();
   const { wishlistIds } = useShop();
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!accessToken) {
+      return;
+    }
+
     let active = true;
 
-    fetchCurrentUser()
-      .then((currentUser) => {
-        if (active) {
-          setUser(currentUser);
-        }
-      })
-      .catch((error) => {
+    const verify = async () => {
+      setIsVerifying(true);
+      try {
+        await refreshUser();
+      } catch (error) {
         if (!active) return;
         if (error instanceof AuthServiceError) {
           setStatusMessage(error.message);
         } else {
-          setStatusMessage("Unable to verify session status.");
+          setStatusMessage("Unable to verify your session.");
         }
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
+      } finally {
+        if (active) setIsVerifying(false);
+      }
+    };
+
+    void verify();
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [accessToken, refreshUser]);
 
-  const handleLogout = () => {
-    setUser(null);
-    setStatusMessage("You have been signed out from this view.");
+  const isLoading = Boolean(accessToken) && isVerifying && !user;
+
+  const handleLogout = async () => {
+    await logout();
+    setStatusMessage("You have been signed out.");
   };
 
   if (isLoading) {
@@ -63,7 +69,7 @@ export function AccountOverview() {
           aria-hidden="true"
         />
         <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-          Loading account profile...
+          Verifying your session...
         </p>
       </div>
     );
@@ -111,11 +117,11 @@ export function AccountOverview() {
             <UserIcon className="h-6 w-6" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-xl font-bold text-zinc-950 dark:text-white">
-            Sign in to access your CDSP Shop profile
+            Authentication required
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600 dark:text-zinc-400">
-            Your profile information, order history, and account preferences
-            will appear here once you sign in with your account.
+            Sign in to view your CDSP Shop profile and protected account
+            details. For security, sessions are kept in memory only.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -135,126 +141,132 @@ export function AccountOverview() {
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-12">
-          {/* Profile overview */}
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 md:col-span-7 dark:border-zinc-800 dark:bg-zinc-900/60">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
-                <UserIcon className="h-6 w-6" aria-hidden="true" />
+        <>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-12">
+            {/* Profile overview */}
+            <div className="rounded-3xl border border-zinc-200 bg-white p-6 md:col-span-7 dark:border-zinc-800 dark:bg-zinc-900/60">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                  <UserIcon className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-zinc-950 dark:text-white">
+                    {user.name}
+                  </h2>
+                  <p className="text-xs capitalize text-zinc-500 dark:text-zinc-400">
+                    {user.role} Account
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-lg font-bold text-zinc-950 dark:text-white">
-                  {user.fullName}
-                </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Verified CDSP Shop Member
+
+              <dl className="mt-6 space-y-4 border-t border-zinc-100 pt-5 text-sm dark:border-zinc-800">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                    <UserIcon className="h-4 w-4" aria-hidden="true" />
+                    <span>Full Name</span>
+                  </dt>
+                  <dd className="font-medium text-zinc-950 dark:text-white">
+                    {user.name}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <span>Email</span>
+                  </dt>
+                  <dd className="font-medium text-zinc-950 dark:text-white">
+                    {user.email}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    <span>Phone</span>
+                  </dt>
+                  <dd className="font-medium text-zinc-950 dark:text-white">
+                    {user.phone || "Not provided"}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Account information */}
+            <div className="rounded-3xl border border-zinc-200 bg-white p-6 md:col-span-5 dark:border-zinc-800 dark:bg-zinc-900/60">
+              <div className="flex items-center gap-2 text-sm font-semibold text-zinc-950 dark:text-white">
+                <ShieldCheck
+                  className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>Account Information</span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                Verified via <code className="font-mono">GET /api/auth/me</code>{" "}
+                using an in-memory Bearer token.
+              </p>
+              <div className="mt-5 rounded-2xl border border-zinc-200 bg-stone-50 p-4 text-xs dark:border-zinc-800 dark:bg-zinc-950">
+                <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                  Account ID
+                </p>
+                <p className="mt-0.5 break-all font-mono text-zinc-500 dark:text-zinc-400">
+                  {user._id}
                 </p>
               </div>
             </div>
-
-            <dl className="mt-6 space-y-4 border-t border-zinc-100 pt-5 text-sm dark:border-zinc-800">
-              <div className="flex items-center justify-between gap-4">
-                <dt className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
-                  <UserIcon className="h-4 w-4" aria-hidden="true" />
-                  <span>Full Name</span>
-                </dt>
-                <dd className="font-medium text-zinc-950 dark:text-white">
-                  {user.fullName}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>Email</span>
-                </dt>
-                <dd className="font-medium text-zinc-950 dark:text-white">
-                  {user.email}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                  <span>Phone</span>
-                </dt>
-                <dd className="font-medium text-zinc-950 dark:text-white">
-                  {user.phone}
-                </dd>
-              </div>
-            </dl>
           </div>
 
-          {/* Account information */}
-          <div className="rounded-3xl border border-zinc-200 bg-white p-6 md:col-span-5 dark:border-zinc-800 dark:bg-zinc-900/60">
-            <div className="flex items-center gap-2 text-sm font-semibold text-zinc-950 dark:text-white">
-              <ShieldCheck
-                className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
-                aria-hidden="true"
-              />
-              <span>Account Information</span>
+          {/* Order History & Wishlist */}
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+              <div className="flex items-center justify-between">
+                <h2 className="flex items-center gap-2 text-base font-bold text-zinc-950 dark:text-white">
+                  <Package
+                    className="h-4 w-4 text-emerald-600"
+                    aria-hidden="true"
+                  />
+                  <span>Order History</span>
+                </h2>
+                <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                  Placeholder
+                </span>
+              </div>
+              <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
+                No orders placed yet. Once checkout is enabled, your past
+                orders and tracking links will appear here.
+              </p>
+              <Link
+                href="/products"
+                className="mt-4 inline-flex text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+              >
+                Explore products →
+              </Link>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-              Your session is managed securely via HTTP-only authentication
-              cookies from the CDSP Shop API.
-            </p>
-            <div className="mt-5 rounded-2xl border border-zinc-200 bg-stone-50 p-4 text-xs dark:border-zinc-800 dark:bg-zinc-950">
-              <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                Account ID
+
+            <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+              <div className="flex items-center justify-between">
+                <h2 className="flex items-center gap-2 text-base font-bold text-zinc-950 dark:text-white">
+                  <Heart className="h-4 w-4 text-rose-600" aria-hidden="true" />
+                  <span>Saved Wishlist</span>
+                </h2>
+                <span className="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-400">
+                  {wishlistIds.length}{" "}
+                  {wishlistIds.length === 1 ? "item" : "items"}
+                </span>
+              </div>
+              <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
+                You currently have {wishlistIds.length} saved{" "}
+                {wishlistIds.length === 1 ? "product" : "products"} in your
+                wishlist.
               </p>
-              <p className="mt-0.5 font-mono text-zinc-500 dark:text-zinc-400">
-                {user.id}
-              </p>
+              <Link
+                href="/products"
+                className="mt-4 inline-flex text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+              >
+                Browse catalog →
+              </Link>
             </div>
           </div>
-        </div>
+        </>
       )}
-
-      {/* Order History & Wishlist */}
-      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-bold text-zinc-950 dark:text-white">
-              <Package className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              <span>Order History</span>
-            </h2>
-            <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-              Placeholder
-            </span>
-          </div>
-          <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-            No orders placed yet. Once checkout is enabled, your past orders and
-            tracking links will appear here.
-          </p>
-          <Link
-            href="/products"
-            className="mt-4 inline-flex text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
-          >
-            Explore products →
-          </Link>
-        </div>
-
-        <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-bold text-zinc-950 dark:text-white">
-              <Heart className="h-4 w-4 text-rose-600" aria-hidden="true" />
-              <span>Saved Wishlist</span>
-            </h2>
-            <span className="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-400">
-              {wishlistIds.length} {wishlistIds.length === 1 ? "item" : "items"}
-            </span>
-          </div>
-          <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-            You currently have {wishlistIds.length} saved{" "}
-            {wishlistIds.length === 1 ? "product" : "products"} in your
-            wishlist.
-          </p>
-          <Link
-            href="/products"
-            className="mt-4 inline-flex text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
-          >
-            Browse catalog →
-          </Link>
-        </div>
-      </div>
     </section>
   );
 }

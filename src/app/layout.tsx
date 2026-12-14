@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { StorefrontShell } from "@/components/StorefrontShell";
+import { AuthProvider } from "@/context/AuthContext";
 import { ShopProvider } from "@/context/ShopContext";
 import "./globals.css";
 
@@ -27,9 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ShopProvider>
-          <StorefrontShell>{children}</StorefrontShell>
-        </ShopProvider>
+        <AuthProvider>
+          <ShopProvider>
+            <StorefrontShell>{children}</StorefrontShell>
+          </ShopProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -4,21 +4,31 @@ import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { AuthServiceError, loginUser } from "@/services/authService";
 import { FormField } from "./FormField";
 import { PasswordInput } from "./PasswordInput";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function LoginForm() {
+interface LoginFormProps {
+  registered?: boolean;
+}
+
+export function LoginForm({ registered = false }: LoginFormProps) {
   const router = useRouter();
+  const { setSession } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [forgotNotice, setForgotNotice] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(
+    registered
+      ? "Account created successfully. Please sign in with your credentials."
+      : null
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validate = () => {
@@ -33,8 +43,6 @@ export function LoginForm() {
 
     if (!password) {
       errors.password = "Password is required.";
-    } else if (password.length < 8) {
-      errors.password = "Password must be at least 8 characters.";
     }
 
     setFieldErrors(errors);
@@ -53,10 +61,10 @@ export function LoginForm() {
       const response = await loginUser({
         email: email.trim(),
         password,
-        rememberMe,
       });
 
-      setSuccessMessage(response.message ?? "Signed in successfully.");
+      setSession(response.data.user, response.data.token);
+      setSuccessMessage(response.message || "Login successful.");
       router.push("/account");
     } catch (error) {
       if (error instanceof AuthServiceError) {

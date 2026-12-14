@@ -2,15 +2,17 @@
 
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthServiceError, registerUser } from "@/services/authService";
 import { FormField } from "./FormField";
 import { PasswordInput } from "./PasswordInput";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^[+\d\s()-]{7,20}$/;
+const PHONE_REGEX = /^[+\d\s()-]{5,20}$/;
 
 export function RegisterForm() {
+  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -51,8 +53,8 @@ export function RegisterForm() {
 
     if (!password) {
       errors.password = "Password is required.";
-    } else if (password.length < 8) {
-      errors.password = "Password must be at least 8 characters.";
+    } else if (password.length < 6) {
+      errors.password = "Password must be at least 6 characters.";
     }
 
     if (!confirmPassword) {
@@ -75,23 +77,26 @@ export function RegisterForm() {
     setIsSubmitting(true);
     try {
       const response = await registerUser({
-        fullName: fullName.trim(),
+        name: fullName.trim(),
         email: email.trim(),
         phone: phone.trim(),
         password,
-        confirmPassword,
       });
 
       setSuccessMessage(
-        response.message ??
-          "Account created successfully. You can now sign in."
+        response.message || "User registered successfully. Redirecting to login..."
       );
       setPassword("");
       setConfirmPassword("");
+      router.push("/login?registered=1");
     } catch (error) {
       if (error instanceof AuthServiceError) {
         if (error.fieldErrors) {
-          setFieldErrors(error.fieldErrors);
+          const mapped: Record<string, string> = { ...error.fieldErrors };
+          if (mapped.name && !mapped.fullName) {
+            mapped.fullName = mapped.name;
+          }
+          setFieldErrors(mapped);
         }
         setFormError(error.message);
       } else {
@@ -130,15 +135,7 @@ export function RegisterForm() {
             className="mt-0.5 h-4 w-4 shrink-0"
             aria-hidden="true"
           />
-          <div>
-            <p>{successMessage}</p>
-            <Link
-              href="/login"
-              className="mt-1 inline-block font-semibold underline"
-            >
-              Proceed to sign in →
-            </Link>
-          </div>
+          <span>{successMessage}</span>
         </div>
       )}
 
@@ -224,7 +221,7 @@ export function RegisterForm() {
         id="register-password"
         label="Password"
         error={fieldErrors.password}
-        hint="Minimum 8 characters."
+        hint="Minimum 6 characters."
         required
       >
         <PasswordInput

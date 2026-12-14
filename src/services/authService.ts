@@ -1,11 +1,21 @@
 import type {
   AuthResponse,
+  BackendValidationIssue,
   LoginPayload,
+  MeResponse,
   RegisterPayload,
   User,
 } from "@/types/auth";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+function getApiBaseUrl(): string {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (!baseUrl) {
+    throw new AuthServiceError(
+      "NEXT_PUBLIC_API_URL is not configured in .env.local."
+    );
+  }
+  return baseUrl.replace(/\/+$/, "");
+}
 
 export class AuthServiceError extends Error {
   statusCode?: number;
@@ -27,13 +37,12 @@ async function requestJson<T>(
   endpoint: string,
   options: RequestInit
 ): Promise<T> {
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = `${getApiBaseUrl()}${endpoint}`;
 
   let response: Response;
   try {
     response = await fetch(url, {
       ...options,
-      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...(options.headers ?? {}),
@@ -41,7 +50,7 @@ async function requestJson<T>(
     });
   } catch {
     throw new AuthServiceError(
-      "Unable to reach the authentication server. Please try again when the backend is connected."
+      "Unable to reach the authentication server. Ensure the backend is running on http://localhost:5000."
     );
   }
 
@@ -56,54 +65,57 @@ async function requestJson<T>(
     const message =
       (typeof data?.message === "string" && data.message) ||
       `Request failed with status ${response.status}`;
-    const fieldErrors =
-      data?.fieldErrors && typeof data.fieldErrors === "object"
-        ? (data.fieldErrors as Record<string, string>)
-        : undefined;
-    throw new AuthServiceError(message, response.status, fieldErrors);
+
+    const fieldErrors: Record<string, string> = {};
+    if (Array.isArray(data?.errors)) {
+      for (const issue of data.errors as BackendValidationIssue[]) {
+        if (issue?.path && issue?.message) {
+          fieldErrors[issue.path] = issue.message;
+        }
+      }
+    }
+
+    throw new AuthServiceError(
+      message,
+      response.status,
+      Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined
+    );
   }
 
   return data as T;
 }
 
-export async function loginUser(payload: LoginPayload): Promise<AuthResponse> {
-  return requestJson<AuthResponse>("/api/auth/login", {
+export async function registerUser(
+  payload: RegisterPayload
+): Promise<AuthResponse> {
+  return requestJson<AuthResponse>("/auth/register", {
     method: "POST",
     body: JSON.stringify(payload),
   });
 }
 
-export async function registerUser(
-  payload: RegisterPayload
-): Promise<AuthResponse> {
-  return requestJson<AuthResponse>("/api/auth/register", {
+export async function loginUser(payload: LoginPayload): Promise<AuthResponse> {
+  return requestJson<AuthResponse>("/auth/login", {
     method: "POST",
-    body: JSON.stringify({
-      fullName: payload.fullName,
-      email: payload.email,
-      phone: payload.phone,
-      password: payload.password,
-    }),
+    body: JSON.stringify(payload),
   });
 }
 
-export async function fetchCurrentUser(): Promise<User | null> {
-  try {
-    const data = await requestJson<{ user?: User } | User>("/api/auth/me", {
-      method: "GET",
-    });
+export async function fetchCurrentUser(token: string): Promise<User> {
+  const res = await requestJson<MeResponse>("/auth/me", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
-    if (data && "user" in data && data.user) {
-      return data.user;
-    }
-    if (data && "email" in data) {
-      return data;
-    }
-    return null;
-  } catch (error) {
-    if (error instanceof AuthServiceError && error.statusCode === 401) {
-      return null;
-    }
-    throw error;
-  }
+  return res.data.user;
+}
+
+/**
+ * Clears the client-side session.
+ * Note: The current backend does not issue HttpOnly cookies or expose a /auth/logout endpoint.
+ */
+export async function logoutUser(): Promise<void> {
+  return Promise.resolve();
 }

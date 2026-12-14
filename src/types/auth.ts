@@ -1,33 +1,43 @@
 export interface User {
-  id: string;
-  fullName: string;
+  _id: string;
+  name: string;
   email: string;
   phone: string;
+  role: string;
+  isActive?: boolean;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface LoginPayload {
   email: string;
   password: string;
-  rememberMe?: boolean;
 }
 
 export interface RegisterPayload {
-  fullName: string;
+  name: string;
   email: string;
-  phone: string;
+  phone?: string;
   password: string;
-  confirmPassword: string;
 }
 
 export interface AuthResponse {
   success: boolean;
-  message?: string;
-  user?: User;
+  message: string;
+  data: {
+    user: User;
+    token: string;
+  };
 }
 
-export interface AuthErrorResponse {
+export interface MeResponse {
+  success: boolean;
+  data: {
+    user: User;
+  };
+}
+
+export interface BackendValidationIssue {
+  path: string;
   message: string;
-  fieldErrors?: Record<string, string>;
-  statusCode?: number;
 }

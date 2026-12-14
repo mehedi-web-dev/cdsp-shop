@@ -7,13 +7,19 @@ export const metadata: Metadata = {
   description: "Sign in to your CDSP Shop customer account.",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ registered?: string }>;
+}) {
+  const { registered } = await searchParams;
+
   return (
     <AuthLayout
       title="Welcome back"
       subtitle="Sign in to access your CDSP Shop account, wishlist, and orders."
     >
-      <LoginForm />
+      <LoginForm registered={registered === "1"} />
     </AuthLayout>
   );
 }
