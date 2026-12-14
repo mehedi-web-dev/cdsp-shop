@@ -81,17 +81,20 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
   const submittingRef = useRef(false);
 
   useEffect(() => {
+    let active = true;
     listAdminCategories()
       .then((cats) => {
+        if (!active) return;
         setCategories(cats);
-        if (!category && cats.length > 0) {
-          setCategory(cats[0]._id);
-        }
+        setCategory((prev) => (!prev && cats.length > 0 ? cats[0]._id : prev));
       })
       .catch(() => {
         // Error surfaced if form submits without category
       });
-  }, [category]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleAddImage = () => {
     const trimmed = imageUrlInput.trim();
@@ -184,10 +187,12 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
       stock: parsedStock,
       images,
       category,
-      ...(brand.trim() ? { brand: brand.trim() } : {}),
-      ...(productType.trim() ? { productType: productType.trim() } : {}),
-      ...(gender ? { gender } : {}),
-      ...(material.trim() ? { material: material.trim() } : {}),
+      ...(brand.trim() || isEditing ? { brand: brand.trim() } : {}),
+      ...(productType.trim() || isEditing
+        ? { productType: productType.trim() }
+        : {}),
+      ...(gender || isEditing ? { gender } : {}),
+      ...(material.trim() || isEditing ? { material: material.trim() } : {}),
       tags,
       sizes,
       colors,
