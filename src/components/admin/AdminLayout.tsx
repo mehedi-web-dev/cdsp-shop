@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BarChart3,
   FolderTree,
   LayoutDashboard,
   LogOut,
@@ -18,6 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const ADMIN_NAV = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Orders", href: "/admin/orders", icon: ShoppingBag },

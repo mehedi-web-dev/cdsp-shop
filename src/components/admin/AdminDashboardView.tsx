@@ -154,6 +154,12 @@ export function AdminDashboardView() {
 
         <div className="flex flex-wrap gap-2">
           <Link
+            href="/admin/analytics"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
+          >
+            <span>Analytics</span>
+          </Link>
+          <Link
             href="/admin/products/new"
             className="inline-flex h-10 items-center gap-1.5 rounded-full bg-zinc-950 px-4 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
