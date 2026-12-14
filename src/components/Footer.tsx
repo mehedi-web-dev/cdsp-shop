@@ -6,6 +6,8 @@ import {
   ShieldCheck,
   Truck,
 } from "lucide-react";
+import Link from "next/link";
+import { BrandLogo } from "./BrandLogo";
 
 const FOOTER_COLUMNS = [
   {
@@ -92,14 +94,12 @@ export function Footer() {
         {/* Links grid */}
         <div className="grid grid-cols-1 gap-10 py-12 md:grid-cols-12">
           <div className="space-y-4 md:col-span-4">
-            <a href="#top" className="inline-flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-950 text-sm font-bold text-white dark:bg-white dark:text-zinc-950">
-                CD
-              </span>
-              <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">
-                CDSP Shop
-              </span>
-            </a>
+            <Link
+              href="/"
+              className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
+            >
+              <BrandLogo />
+            </Link>
             <p className="max-w-xs text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
               Curated everyday essentials engineered for modern work, home, and
               life on the move.
