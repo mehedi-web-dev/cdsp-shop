@@ -19,6 +19,7 @@ import {
 } from "@/services/adminService";
 import { AuthServiceError } from "@/services/authService";
 import type { AdminCategory } from "@/types/admin";
+import { ImageUpload } from "./ImageUpload";
 
 export function AdminCategoriesView() {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
@@ -243,9 +244,17 @@ export function AdminCategoriesView() {
             </FormField>
           </div>
 
+          <ImageUpload
+            label="Upload category image"
+            previewUrl={image.trim() || undefined}
+            disabled={isSubmitting}
+            onUploaded={(url) => setImage(url)}
+            onRemove={() => setImage("")}
+          />
+
           <FormField
             id="cat-image"
-            label="Image URL (optional)"
+            label="Or enter image URL (optional)"
             error={fieldErrors.image}
           >
             <input

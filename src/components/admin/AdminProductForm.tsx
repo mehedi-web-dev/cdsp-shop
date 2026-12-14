@@ -16,6 +16,7 @@ import type {
   AdminProduct,
   AdminProductPayload,
 } from "@/types/admin";
+import { ImageUpload } from "./ImageUpload";
 
 interface AdminProductFormProps {
   initialProduct?: AdminProduct;
@@ -397,56 +398,78 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
           />
         </FormField>
 
-        {/* Image URLs */}
-        <FormField
-          id="prod-images"
-          label="Image URLs"
-          error={fieldErrors.images}
-          hint="Backend accepts valid image URLs (no file upload endpoint exists)."
-        >
-          <div className="flex gap-2">
-            <input
-              id="prod-images"
-              type="url"
-              value={imageUrlInput}
-              onChange={(e) => setImageUrlInput(e.target.value)}
-              placeholder="https://example.com/product.jpg"
-              className={inputClass(fieldErrors.images)}
-            />
-            <button
-              type="button"
-              onClick={handleAddImage}
-              className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border border-zinc-300 bg-stone-50 px-4 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Add</span>
-            </button>
-          </div>
+        {/* Product Images: ImgBB Upload + URL Fallback */}
+        <div className="space-y-4">
+          <ImageUpload
+            label="Upload product image"
+            disabled={isSubmitting}
+            onUploaded={(url) => {
+              setFieldErrors((prev) => ({ ...prev, images: "" }));
+              setImages((prev) => (prev.includes(url) ? prev : [...prev, url]));
+            }}
+          />
+
+          <FormField
+            id="prod-images"
+            label="Or add image URL manually"
+            error={fieldErrors.images}
+            hint="Uploaded ImgBB URLs and manual URLs are saved in product images."
+          >
+            <div className="flex gap-2">
+              <input
+                id="prod-images"
+                type="url"
+                value={imageUrlInput}
+                onChange={(e) => setImageUrlInput(e.target.value)}
+                placeholder="https://example.com/product.jpg"
+                className={inputClass(fieldErrors.images)}
+              />
+              <button
+                type="button"
+                onClick={handleAddImage}
+                className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border border-zinc-300 bg-stone-50 px-4 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add URL</span>
+              </button>
+            </div>
+          </FormField>
+
           {images.length > 0 && (
-            <ul className="mt-2 space-y-1.5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {images.map((url) => (
-                <li
+                <div
                   key={url}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-stone-50 px-3 py-1.5 text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-stone-50 p-2 text-xs dark:border-zinc-800 dark:bg-zinc-950"
                 >
-                  <span className="truncate font-mono text-zinc-700 dark:text-zinc-300">
-                    {url}
-                  </span>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={url}
+                        alt="Product preview"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <span className="truncate font-mono text-zinc-700 dark:text-zinc-300">
+                      {url}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() =>
                       setImages((prev) => prev.filter((item) => item !== url))
                     }
                     aria-label={`Remove image ${url}`}
-                    className="text-zinc-400 hover:text-rose-600"
+                    className="shrink-0 rounded-lg p-1 text-zinc-400 hover:text-rose-600"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
-                </li>
+                </div>
               ))}
-            </ul>
+            </div>
           )}
-        </FormField>
+        </div>
 
         <div className="flex flex-wrap gap-6 pt-1">
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
