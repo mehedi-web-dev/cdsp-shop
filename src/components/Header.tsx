@@ -61,13 +61,13 @@ export function Header({ cartCount, wishlistCount }: HeaderProps) {
               <SearchBar />
             </div>
 
-            <button
-              type="button"
+            <Link
+              href="/account"
               aria-label="Account"
               className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <User className="h-5 w-5" />
-            </button>
+            </Link>
 
             <button
               type="button"
