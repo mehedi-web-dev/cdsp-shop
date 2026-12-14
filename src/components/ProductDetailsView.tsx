@@ -41,7 +41,8 @@ export function ProductDetailsView({
   relatedProducts,
 }: ProductDetailsViewProps) {
   const router = useRouter();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading, refreshUser } =
+    useAuth();
   const { wishlistIds, toggleWishlist, addToCart } = useShop();
   const hasColors = product.colors.length > 0;
   const hasSizes = (product.sizes?.length ?? 0) > 0;
@@ -69,7 +70,7 @@ export function ProductDetailsView({
       : null;
 
   const handleAddToCart = async () => {
-    if (!product.inStock || isAdding) return;
+    if (!product.inStock || isAdding || isAuthLoading) return;
     if (!isAuthenticated) {
       router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
       return;
@@ -99,7 +100,11 @@ export function ProductDetailsView({
       setTimeout(() => setJustAdded(false), 1400);
     } catch (error) {
       if (error instanceof AuthServiceError && error.statusCode === 401) {
-        router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
+        await refreshUser();
+        setNeedsAuth(true);
+        setActionError(
+          "Session expired or blocked by browser cookie settings. Please sign in again."
+        );
         return;
       }
       setActionError(
@@ -111,7 +116,7 @@ export function ProductDetailsView({
   };
 
   const handleToggleWishlist = async () => {
-    if (isTogglingWishlist) return;
+    if (isTogglingWishlist || isAuthLoading) return;
     if (!isAuthenticated) {
       router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
       return;
@@ -128,7 +133,11 @@ export function ProductDetailsView({
       await toggleWishlist(product.id);
     } catch (error) {
       if (error instanceof AuthServiceError && error.statusCode === 401) {
-        router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
+        await refreshUser();
+        setNeedsAuth(true);
+        setActionError(
+          "Session expired or blocked by browser cookie settings. Please sign in again."
+        );
         return;
       }
       setActionError(

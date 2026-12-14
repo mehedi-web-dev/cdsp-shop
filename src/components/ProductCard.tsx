@@ -2,7 +2,7 @@
 
 import { Check, Heart, Loader2, ShoppingBag, Star } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { AuthServiceError } from "@/services/authService";
@@ -29,7 +29,9 @@ export function ProductCard({
   onAddToCart,
 }: ProductCardProps) {
   const router = useRouter();
-  const { user, isAuthenticated } = useAuth();
+  const pathname = usePathname();
+  const { user, isAuthenticated, isLoading: isAuthLoading, refreshUser } =
+    useAuth();
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [justAdded, setJustAdded] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -39,15 +41,16 @@ export function ProductCard({
 
   const hasSizes = (product.sizes?.length ?? 0) > 0;
   const hasColors = product.colors.length > 0;
+  const loginRedirect = `/login?redirect=${encodeURIComponent(pathname || "/products")}`;
 
   const handleAdd = async () => {
-    if (!product.inStock || isAdding) return;
+    if (!product.inStock || isAdding || isAuthLoading) return;
     if (hasSizes) {
       router.push(`/products/${product.slug}`);
       return;
     }
     if (!isAuthenticated) {
-      router.push("/login?redirect=/cart");
+      router.push(loginRedirect);
       return;
     }
     if (user?.role === "admin") {
@@ -68,7 +71,11 @@ export function ProductCard({
       setTimeout(() => setJustAdded(false), 1200);
     } catch (error) {
       if (error instanceof AuthServiceError && error.statusCode === 401) {
-        router.push("/login?redirect=/cart");
+        await refreshUser();
+        setNeedsAuth(true);
+        setFeedbackError(
+          "Session expired or blocked by browser cookie settings. Please sign in again."
+        );
         return;
       }
       setFeedbackError(
@@ -80,9 +87,9 @@ export function ProductCard({
   };
 
   const handleWishlist = async () => {
-    if (isTogglingWishlist) return;
+    if (isTogglingWishlist || isAuthLoading) return;
     if (!isAuthenticated) {
-      router.push("/login?redirect=/wishlist");
+      router.push(loginRedirect);
       return;
     }
     if (user?.role === "admin") {
@@ -97,7 +104,11 @@ export function ProductCard({
       await onToggleWishlist(product.id);
     } catch (error) {
       if (error instanceof AuthServiceError && error.statusCode === 401) {
-        router.push("/login?redirect=/wishlist");
+        await refreshUser();
+        setNeedsAuth(true);
+        setFeedbackError(
+          "Session expired or blocked by browser cookie settings. Please sign in again."
+        );
         return;
       }
       setFeedbackError(
