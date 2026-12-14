@@ -1,4 +1,11 @@
-import { Globe, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import {
+  Globe,
+  MessageCircle,
+  Phone,
+  RotateCcw,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 
 const FOOTER_COLUMNS = [
   {
@@ -97,6 +104,26 @@ export function Footer() {
               Curated everyday essentials engineered for modern work, home, and
               life on the move.
             </p>
+            <div className="space-y-2 pt-1 text-xs">
+              <a
+                href="https://wa.me/8801318352581"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-semibold text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Chat on WhatsApp</span>
+              </a>
+              <div>
+                <a
+                  href="tel:+8801318352581"
+                  className="inline-flex items-center gap-2 font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>+8801318352581</span>
+                </a>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8">

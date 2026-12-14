@@ -5,6 +5,7 @@ import { useShop } from "@/context/ShopContext";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { WhatsAppFloat } from "./WhatsAppFloat";
 
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -20,6 +21,7 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
       <Header cartCount={cartCount} wishlistCount={wishlistIds.length} />
       <main className="flex-1">{children}</main>
       <Footer />
+      <WhatsAppFloat />
     </div>
   );
 }
