@@ -44,6 +44,16 @@ export function ShopHomepage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (isLoading || typeof window === "undefined") return;
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash) return;
+    const target = document.getElementById(hash);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [isLoading]);
+
   const featuredProducts = products
     .filter((p) => p.section === "featured")
     .slice(0, 4);
