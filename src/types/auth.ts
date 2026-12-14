@@ -4,6 +4,8 @@ export interface User {
   email: string;
   phone: string;
   role: string;
+  avatar?: string;
+  image?: string;
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;

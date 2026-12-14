@@ -3,6 +3,7 @@
 import { Heart, Menu, ShoppingBag, User, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { BrandLogo } from "./BrandLogo";
 import { Navigation } from "./Navigation";
 import { SearchBar } from "./SearchBar";
@@ -12,8 +13,25 @@ interface HeaderProps {
   wishlistCount: number;
 }
 
+function getUserInitials(name?: string, email?: string): string {
+  const source = (name || email || "U").trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
 export function Header({ cartCount, wishlistCount }: HeaderProps) {
+  const { user, isAuthenticated } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+
+  const profileImageUrl = user?.avatar || user?.image;
+  const showProfileImage = Boolean(
+    isAuthenticated && user && profileImageUrl && !avatarLoadError
+  );
+  const initials = user ? getUserInitials(user.name, user.email) : "";
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/85">
@@ -54,10 +72,37 @@ export function Header({ cartCount, wishlistCount }: HeaderProps) {
 
             <Link
               href="/account"
-              aria-label="Account"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 sm:h-10 sm:w-10 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+              aria-label={
+                isAuthenticated && user
+                  ? `Account (${user.name})`
+                  : "Account"
+              }
+              title={isAuthenticated && user ? user.name : "Account"}
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 sm:h-10 sm:w-10 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
-              <User className="h-5 w-5" />
+              {isAuthenticated && user ? (
+                <>
+                  {showProfileImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={profileImageUrl}
+                      alt={user.name}
+                      onError={() => setAvatarLoadError(true)}
+                      className="h-8 w-8 rounded-full border border-zinc-200 object-cover sm:h-9 sm:w-9 dark:border-zinc-700"
+                    />
+                  ) : (
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950 text-xs font-bold tracking-tight text-white ring-2 ring-emerald-500/70 sm:h-9 sm:w-9 dark:bg-white dark:text-zinc-950">
+                      {initials}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0.5 right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-zinc-950"
+                  />
+                </>
+              ) : (
+                <User className="h-5 w-5" />
+              )}
             </Link>
 
             <Link
