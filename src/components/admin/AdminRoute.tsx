@@ -71,7 +71,7 @@ export function AdminRoute({ children }: { children: ReactNode }) {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/login"
+              href="/login?redirect=/admin"
               className="inline-flex h-10 items-center rounded-full bg-zinc-950 px-6 text-sm font-semibold text-white dark:bg-white dark:text-zinc-950"
             >
               Sign In

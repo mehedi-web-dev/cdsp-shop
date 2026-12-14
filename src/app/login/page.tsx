@@ -10,16 +10,16 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ registered?: string }>;
+  searchParams: Promise<{ registered?: string; redirect?: string }>;
 }) {
-  const { registered } = await searchParams;
+  const { registered, redirect } = await searchParams;
 
   return (
     <AuthLayout
       title="Welcome back"
       subtitle="Sign in to access your CDSP Shop account, wishlist, and orders."
     >
-      <LoginForm registered={registered === "1"} />
+      <LoginForm registered={registered === "1"} redirectTo={redirect} />
     </AuthLayout>
   );
 }

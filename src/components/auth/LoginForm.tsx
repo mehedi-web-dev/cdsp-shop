@@ -3,7 +3,7 @@
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { AuthServiceError } from "@/services/authService";
 import { FormField } from "./FormField";
@@ -13,11 +13,30 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface LoginFormProps {
   registered?: boolean;
+  redirectTo?: string;
 }
 
-export function LoginForm({ registered = false }: LoginFormProps) {
+function getSafeRedirectPath(
+  redirectTo: string | undefined,
+  role: string
+): string {
+  if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")) {
+    if (redirectTo.startsWith("/admin") && role !== "admin") {
+      return "/account";
+    }
+    if (redirectTo !== "/login" && redirectTo !== "/register") {
+      return redirectTo;
+    }
+  }
+  return role === "admin" ? "/admin" : "/account";
+}
+
+export function LoginForm({
+  registered = false,
+  redirectTo,
+}: LoginFormProps) {
   const router = useRouter();
-  const { login } = useAuth();
+  const { user, isAuthenticated, isLoading, login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -30,6 +49,12 @@ export function LoginForm({ registered = false }: LoginFormProps) {
       : null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user && !isSubmitting) {
+      router.replace(getSafeRedirectPath(redirectTo, user.role));
+    }
+  }, [isLoading, isAuthenticated, user, isSubmitting, redirectTo, router]);
 
   const validate = () => {
     const errors: Record<string, string> = {};
@@ -58,13 +83,13 @@ export function LoginForm({ registered = false }: LoginFormProps) {
 
     setIsSubmitting(true);
     try {
-      await login({
+      const loggedInUser = await login({
         email: email.trim(),
         password,
       });
 
       setSuccessMessage("Login successful.");
-      router.push("/account");
+      router.replace(getSafeRedirectPath(redirectTo, loggedInUser.role));
     } catch (error) {
       if (error instanceof AuthServiceError) {
         if (error.fieldErrors) {
