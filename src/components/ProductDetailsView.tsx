@@ -19,6 +19,7 @@ import { useShop } from "@/context/ShopContext";
 import { CATEGORIES } from "@/data/shop";
 import { AuthServiceError } from "@/services/authService";
 import type { Product } from "@/types/shop";
+import { formatCurrency } from "@/utils/currency";
 import { ProductCard } from "./ProductCard";
 import { ProductVisual } from "./ProductVisual";
 
@@ -261,11 +262,11 @@ export function ProductDetailsView({
             {/* Pricing + Discount badge */}
             <div className="flex flex-wrap items-baseline gap-3">
               <span className="text-3xl font-bold text-zinc-950 dark:text-white">
-                ${product.price}
+                {formatCurrency(product.price)}
               </span>
               {product.originalPrice && (
                 <span className="text-lg text-zinc-400 line-through">
-                  ${product.originalPrice}
+                  {formatCurrency(product.originalPrice)}
                 </span>
               )}
               {discountPercent !== null && (
@@ -388,7 +389,9 @@ export function ProductDetailsView({
                   ) : (
                     <>
                       <ShoppingBag className="h-4 w-4" />
-                      <span>Add to Cart — ${product.price * quantity}</span>
+                      <span>
+                        Add to Cart — {formatCurrency(product.price * quantity)}
+                      </span>
                     </>
                   )}
                 </button>
@@ -434,7 +437,7 @@ export function ProductDetailsView({
           <div className="grid grid-cols-1 gap-3 border-t border-zinc-200 pt-6 sm:grid-cols-3 dark:border-zinc-800">
             <div className="flex items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400">
               <Truck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <span>Free shipping $75+</span>
+              <span>Free shipping ৳2,000+</span>
             </div>
             <div className="flex items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400">
               <RotateCcw className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />

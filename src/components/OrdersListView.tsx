@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getMyOrders } from "@/services/orderService";
 import type { Order, OrderStatus } from "@/types/order";
+import { formatCurrency } from "@/utils/currency";
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
   pending: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
@@ -178,7 +179,7 @@ export function OrdersListView() {
                     Total
                   </p>
                   <p className="text-lg font-bold text-zinc-950 dark:text-white">
-                    ${order.totalAmount.toFixed(2)}
+                    {formatCurrency(order.totalAmount)}
                   </p>
                 </div>
 

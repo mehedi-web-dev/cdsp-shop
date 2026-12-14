@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { fetchStorefrontProducts } from "@/services/catalogService";
 import type { Product } from "@/types/shop";
+import { formatCurrency } from "@/utils/currency";
 
 interface SearchBarProps {
   className?: string;
@@ -118,7 +119,7 @@ export function SearchBar({ className = "", onSelectProduct }: SearchBarProps) {
                       </p>
                     </div>
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                      ${product.price}
+                      {formatCurrency(product.price)}
                     </span>
                   </Link>
                 </li>

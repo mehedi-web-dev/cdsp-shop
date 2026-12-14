@@ -19,6 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useShop } from "@/context/ShopContext";
 import { AuthServiceError } from "@/services/authService";
 import { createOrder } from "@/services/orderService";
+import { formatCurrency } from "@/utils/currency";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -442,12 +443,12 @@ export function CheckoutView() {
                       {item.product.name}
                     </p>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      Qty: {item.quantity} × ${item.product.price.toFixed(2)}
+                      Qty: {item.quantity} × {formatCurrency(item.product.price)}
                     </p>
                   </div>
                 </div>
                 <span className="font-semibold text-zinc-950 dark:text-white">
-                  ${item.lineTotal.toFixed(2)}
+                  {formatCurrency(item.lineTotal)}
                 </span>
               </li>
             ))}
@@ -457,7 +458,7 @@ export function CheckoutView() {
             <div className="flex items-center justify-between">
               <dt className="text-zinc-600 dark:text-zinc-400">Subtotal</dt>
               <dd className="font-semibold text-zinc-950 dark:text-white">
-                ${subtotal.toFixed(2)}
+                {formatCurrency(subtotal)}
               </dd>
             </div>
             <div className="flex items-center justify-between">

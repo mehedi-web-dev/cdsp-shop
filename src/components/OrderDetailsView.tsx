@@ -17,6 +17,7 @@ import { useShop } from "@/context/ShopContext";
 import { AuthServiceError } from "@/services/authService";
 import { cancelOrder, getOrderById } from "@/services/orderService";
 import type { Order, OrderStatus } from "@/types/order";
+import { formatCurrency } from "@/utils/currency";
 
 interface OrderDetailsViewProps {
   orderId: string;
@@ -188,7 +189,7 @@ export function OrderDetailsView({
                   </span>{" "}
                   • Total{" "}
                   <span className="font-bold">
-                    ${order.totalAmount.toFixed(2)}
+                    {formatCurrency(order.totalAmount)}
                   </span>{" "}
                   • Cash on Delivery (COD)
                 </p>
@@ -302,12 +303,12 @@ export function OrderDetailsView({
                         {item.name}
                       </p>
                       <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                        ${item.price.toFixed(2)} × {item.quantity}
+                        {formatCurrency(item.price)} × {item.quantity}
                       </p>
                     </div>
                   </div>
                   <span className="text-sm font-bold text-zinc-950 dark:text-white">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    {formatCurrency(item.price * item.quantity)}
                   </span>
                 </li>
               ))}
@@ -371,24 +372,24 @@ export function OrderDetailsView({
               <div className="flex items-center justify-between">
                 <dt className="text-zinc-600 dark:text-zinc-400">Subtotal</dt>
                 <dd className="font-medium text-zinc-950 dark:text-white">
-                  ${order.subtotal.toFixed(2)}
+                  {formatCurrency(order.subtotal)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-zinc-600 dark:text-zinc-400">Shipping</dt>
                 <dd className="font-medium text-zinc-950 dark:text-white">
-                  ${order.shippingCost.toFixed(2)}
+                  {formatCurrency(order.shippingCost)}
                 </dd>
               </div>
               {order.discount > 0 && (
                 <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
                   <dt>Discount</dt>
-                  <dd>-${order.discount.toFixed(2)}</dd>
+                  <dd>-{formatCurrency(order.discount)}</dd>
                 </div>
               )}
               <div className="flex items-center justify-between border-t border-zinc-200 pt-2.5 text-base font-bold text-zinc-950 dark:border-zinc-800 dark:text-white">
                 <dt>Total</dt>
-                <dd>${order.totalAmount.toFixed(2)}</dd>
+                <dd>{formatCurrency(order.totalAmount)}</dd>
               </div>
             </dl>
           </div>

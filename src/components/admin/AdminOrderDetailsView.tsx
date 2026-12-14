@@ -17,6 +17,7 @@ import {
   updateAdminOrderStatus,
 } from "@/services/adminService";
 import type { Order, OrderStatus, PaymentStatus } from "@/types/order";
+import { formatCurrency } from "@/utils/currency";
 
 const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   pending: ["confirmed", "processing", "cancelled"],
@@ -219,12 +220,12 @@ export function AdminOrderDetailsView({ orderId }: { orderId: string }) {
                         {item.name}
                       </p>
                       <p className="text-xs text-zinc-500">
-                        ${item.price.toFixed(2)} × {item.quantity}
+                        {formatCurrency(item.price)} × {item.quantity}
                       </p>
                     </div>
                   </div>
                   <span className="text-sm font-bold text-zinc-950 dark:text-white">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    {formatCurrency(item.price * item.quantity)}
                   </span>
                 </li>
               ))}
@@ -381,17 +382,19 @@ export function AdminOrderDetailsView({ orderId }: { orderId: string }) {
             <dl className="mt-5 space-y-2 border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
               <div className="flex justify-between">
                 <dt className="text-zinc-500">Subtotal</dt>
-                <dd className="font-medium">${order.subtotal.toFixed(2)}</dd>
+                <dd className="font-medium">
+                  {formatCurrency(order.subtotal)}
+                </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-zinc-500">Shipping</dt>
                 <dd className="font-medium">
-                  ${order.shippingCost.toFixed(2)}
+                  {formatCurrency(order.shippingCost)}
                 </dd>
               </div>
               <div className="flex justify-between border-t border-zinc-200 pt-2 font-bold dark:border-zinc-800">
                 <dt>Total</dt>
-                <dd>${order.totalAmount.toFixed(2)}</dd>
+                <dd>{formatCurrency(order.totalAmount)}</dd>
               </div>
             </dl>
           </div>

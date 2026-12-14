@@ -25,6 +25,7 @@ import type {
   AdminProduct,
   AdminProductsQuery,
 } from "@/types/admin";
+import { formatCurrency } from "@/utils/currency";
 
 export function AdminProductsView() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -316,7 +317,7 @@ export function AdminProductsView() {
                         {categoryName || "—"}
                       </td>
                       <td className="px-4 py-3 text-xs font-semibold text-zinc-950 dark:text-white">
-                        ${product.price.toFixed(2)}
+                        {formatCurrency(product.price)}
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <span

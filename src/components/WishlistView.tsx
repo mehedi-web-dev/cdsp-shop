@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { useShop } from "@/context/ShopContext";
+import { formatCurrency } from "@/utils/currency";
 
 export function WishlistView() {
   const {
@@ -181,12 +182,12 @@ export function WishlistView() {
 
                     <div className="mt-2 flex items-baseline gap-2">
                       <span className="text-lg font-bold text-zinc-950 dark:text-white">
-                        ${product.price.toFixed(2)}
+                        {formatCurrency(product.price)}
                       </span>
                       {product.compareAtPrice &&
                         product.compareAtPrice > product.price && (
                           <span className="text-xs text-zinc-400 line-through">
-                            ${product.compareAtPrice.toFixed(2)}
+                            {formatCurrency(product.compareAtPrice)}
                           </span>
                         )}
                     </div>

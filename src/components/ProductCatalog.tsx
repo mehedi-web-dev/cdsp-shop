@@ -16,7 +16,7 @@ import type { Category, Product } from "@/types/shop";
 import { ProductCard } from "./ProductCard";
 
 type SortOption = "newest" | "price-asc" | "price-desc";
-type PriceRange = "all" | "under-75" | "75-150" | "over-150";
+type PriceRange = "all" | "under-2000" | "2000-3500" | "over-3500";
 
 interface ProductCatalogProps {
   eyebrow?: string;
@@ -31,9 +31,9 @@ interface ProductCatalogProps {
 
 const PRICE_RANGES: { value: PriceRange; label: string }[] = [
   { value: "all", label: "All Prices" },
-  { value: "under-75", label: "Under $75" },
-  { value: "75-150", label: "$75 – $150" },
-  { value: "over-150", label: "$150+" },
+  { value: "under-2000", label: "Under ৳2,000" },
+  { value: "2000-3500", label: "৳2,000 – ৳3,500" },
+  { value: "over-3500", label: "৳3,500+" },
 ];
 
 export function ProductCatalog({
@@ -92,14 +92,14 @@ export function ProductCatalog({
         return false;
       }
 
-      if (priceRange === "under-75" && product.price >= 75) return false;
+      if (priceRange === "under-2000" && product.price >= 2000) return false;
       if (
-        priceRange === "75-150" &&
-        (product.price < 75 || product.price > 150)
+        priceRange === "2000-3500" &&
+        (product.price < 2000 || product.price > 3500)
       ) {
         return false;
       }
-      if (priceRange === "over-150" && product.price <= 150) return false;
+      if (priceRange === "over-3500" && product.price <= 3500) return false;
 
       if (inStockOnly && !product.inStock) return false;
 

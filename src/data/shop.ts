@@ -1,9 +1,9 @@
 import type { Category, NavItem, Product } from "@/types/shop";
 
 export const ANNOUNCEMENTS: string[] = [
-  "Free express shipping on orders over $75 — Shop seasonal essentials",
+  "Free express shipping on orders over ৳2,000 — Shop seasonal essentials",
   "New Arrivals: Studio Audio & Minimalist Home Collection just dropped",
-  "Use code CDSP15 for 15% off your first order",
+  "Cash on Delivery (COD) available nationwide across Bangladesh",
 ];
 
 export const NAV_ITEMS: NavItem[] = [

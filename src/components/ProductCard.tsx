@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AuthServiceError } from "@/services/authService";
 import type { Product } from "@/types/shop";
+import { formatCurrency } from "@/utils/currency";
 import { ProductVisual } from "./ProductVisual";
 
 interface ProductCardProps {
@@ -200,11 +201,11 @@ export function ProductCard({
 
             <div className="flex items-baseline gap-2">
               <span className="text-lg font-bold text-zinc-950 dark:text-white">
-                ${product.price}
+                {formatCurrency(product.price)}
               </span>
               {product.originalPrice && (
                 <span className="text-xs text-zinc-400 line-through">
-                  ${product.originalPrice}
+                  {formatCurrency(product.originalPrice)}
                 </span>
               )}
             </div>

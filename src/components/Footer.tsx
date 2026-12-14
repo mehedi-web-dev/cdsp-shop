@@ -43,7 +43,7 @@ export function Footer() {
                 Fast Free Shipping
               </p>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Complimentary on orders $75+
+                Complimentary on orders ৳2,000+
               </p>
             </div>
           </div>

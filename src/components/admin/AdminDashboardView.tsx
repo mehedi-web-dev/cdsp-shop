@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getAdminDashboardStats } from "@/services/adminService";
 import type { AdminDashboardStats } from "@/types/admin";
+import { formatCurrency } from "@/utils/currency";
 
 export function AdminDashboardView() {
   const [stats, setStats] = useState<AdminDashboardStats | null>(null);
@@ -131,7 +132,7 @@ export function AdminDashboardView() {
       label: "Delivered Sales",
       value:
         stats.deliveredSalesTotal !== null
-          ? `$${stats.deliveredSalesTotal.toFixed(2)}`
+          ? formatCurrency(stats.deliveredSalesTotal)
           : "N/A (>100 orders)",
       sub: "From delivered COD orders",
       icon: Banknote,
@@ -248,7 +249,7 @@ export function AdminDashboardView() {
                       {order.paymentMethod} • {order.paymentStatus}
                     </td>
                     <td className="py-3 text-right text-xs font-bold text-zinc-950 dark:text-white">
-                      ${order.totalAmount.toFixed(2)}
+                      {formatCurrency(order.totalAmount)}
                     </td>
                   </tr>
                 ))}

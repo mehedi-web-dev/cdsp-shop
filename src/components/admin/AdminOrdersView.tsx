@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 import { listAdminOrders } from "@/services/adminService";
 import type { AdminPagination } from "@/types/admin";
 import type { Order, OrderStatus, PaymentStatus } from "@/types/order";
+import { formatCurrency } from "@/utils/currency";
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
   pending: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
@@ -216,7 +217,7 @@ export function AdminOrdersView() {
                       {order.paymentMethod} • {order.paymentStatus}
                     </td>
                     <td className="px-4 py-3 text-right text-xs font-bold text-zinc-950 dark:text-white">
-                      ${order.totalAmount.toFixed(2)}
+                      {formatCurrency(order.totalAmount)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Link

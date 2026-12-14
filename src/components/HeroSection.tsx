@@ -60,7 +60,7 @@ export function HeroSection() {
           <div className="grid grid-cols-2 gap-4 border-t border-zinc-200/80 pt-6 sm:flex sm:items-center sm:gap-8 dark:border-zinc-800">
             <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
               <Truck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <span>Free express shipping $75+</span>
+              <span>Free express shipping ৳2,000+</span>
             </div>
             <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -102,10 +102,10 @@ export function HeroSection() {
                     </p>
                     <div className="flex items-baseline gap-2 pt-1">
                       <span className="text-xl font-bold text-emerald-400">
-                        $249
+                        ৳4,500
                       </span>
                       <span className="text-sm text-zinc-500 line-through">
-                        $299
+                        ৳5,200
                       </span>
                     </div>
                   </div>
@@ -148,22 +148,22 @@ export function HeroSection() {
                 </div>
 
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
-                  <p className="text-xs text-zinc-400">Workspace</p>
+                  <p className="text-xs text-zinc-400">Electronics</p>
                   <p className="mt-1 font-semibold text-white">
-                    Tactile 75% Board
+                    ProFit Smartwatch
                   </p>
                   <p className="mt-2 text-sm font-bold text-emerald-400">
-                    $159
+                    ৳3,800
                   </p>
                 </div>
 
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
                   <p className="text-xs text-zinc-400">Carry</p>
                   <p className="mt-1 font-semibold text-white">
-                    Nomad 22L Pack
+                    Canvas Backpack
                   </p>
                   <p className="mt-2 text-sm font-bold text-emerald-400">
-                    $168
+                    ৳2,200
                   </p>
                 </div>
               </div>
