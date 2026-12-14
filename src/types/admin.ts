@@ -39,6 +39,11 @@ export interface AdminProduct {
   category: AdminProductCategoryRef | string;
   brand?: string;
   tags?: string[];
+  sizes?: string[];
+  colors?: string[];
+  gender?: string;
+  productType?: string;
+  material?: string;
   isFeatured: boolean;
   isActive: boolean;
   createdAt?: string;
@@ -58,6 +63,11 @@ export interface AdminProductPayload {
   category: string;
   brand?: string;
   tags?: string[];
+  sizes?: string[];
+  colors?: string[];
+  gender?: string;
+  productType?: string;
+  material?: string;
   isFeatured?: boolean;
   isActive?: boolean;
 }

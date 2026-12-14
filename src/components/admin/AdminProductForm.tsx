@@ -16,6 +16,7 @@ import type {
   AdminProduct,
   AdminProductPayload,
 } from "@/types/admin";
+import { SPORTS_PRODUCT_TYPES } from "@/data/shop";
 import { ImageUpload } from "./ImageUpload";
 
 interface AdminProductFormProps {
@@ -47,6 +48,17 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
     initialProduct ? String(initialProduct.stock) : "0"
   );
   const [brand, setBrand] = useState(initialProduct?.brand ?? "");
+  const [productType, setProductType] = useState(
+    initialProduct?.productType ?? ""
+  );
+  const [gender, setGender] = useState(initialProduct?.gender ?? "");
+  const [material, setMaterial] = useState(initialProduct?.material ?? "");
+  const [sizesText, setSizesText] = useState(
+    initialProduct?.sizes?.join(", ") ?? ""
+  );
+  const [colorsText, setColorsText] = useState(
+    initialProduct?.colors?.join(", ") ?? ""
+  );
   const [shortDescription, setShortDescription] = useState(
     initialProduct?.shortDescription ?? ""
   );
@@ -150,6 +162,14 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
+    const sizes = sizesText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const colors = colorsText
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean);
 
     const payload: AdminProductPayload = {
       name: name.trim(),
@@ -165,7 +185,12 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
       images,
       category,
       ...(brand.trim() ? { brand: brand.trim() } : {}),
+      ...(productType.trim() ? { productType: productType.trim() } : {}),
+      ...(gender ? { gender } : {}),
+      ...(material.trim() ? { material: material.trim() } : {}),
       tags,
+      sizes,
+      colors,
       isFeatured,
       isActive,
     };
@@ -393,8 +418,95 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
             type="text"
             value={tagsText}
             onChange={(e) => setTagsText(e.target.value)}
-            placeholder="audio, wireless, studio"
+            placeholder="Football Boots, Football Jerseys, Shin Guards"
             className={inputClass(fieldErrors.tags)}
+          />
+        </FormField>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormField
+            id="prod-type"
+            label="Product Type"
+            error={fieldErrors.productType}
+          >
+            <input
+              id="prod-type"
+              type="text"
+              list="sports-product-types"
+              value={productType}
+              onChange={(e) => setProductType(e.target.value)}
+              placeholder="e.g. Football Boots"
+              className={inputClass(fieldErrors.productType)}
+            />
+            <datalist id="sports-product-types">
+              {SPORTS_PRODUCT_TYPES.map((typeName) => (
+                <option key={typeName} value={typeName} />
+              ))}
+            </datalist>
+          </FormField>
+
+          <FormField
+            id="prod-gender"
+            label="Gender"
+            error={fieldErrors.gender}
+          >
+            <select
+              id="prod-gender"
+              value={gender}
+              onChange={(e) => setGender(e.target.value)}
+              className={inputClass(fieldErrors.gender)}
+            >
+              <option value="">Unspecified</option>
+              <option value="men">Men</option>
+              <option value="women">Women</option>
+              <option value="unisex">Unisex</option>
+              <option value="youth">Youth</option>
+            </select>
+          </FormField>
+
+          <FormField
+            id="prod-sizes"
+            label="Sizes (comma-separated)"
+            error={fieldErrors.sizes}
+          >
+            <input
+              id="prod-sizes"
+              type="text"
+              value={sizesText}
+              onChange={(e) => setSizesText(e.target.value)}
+              placeholder="S, M, L, XL or 40, 41, 42, 43"
+              className={inputClass(fieldErrors.sizes)}
+            />
+          </FormField>
+
+          <FormField
+            id="prod-colors"
+            label="Colors (comma-separated)"
+            error={fieldErrors.colors}
+          >
+            <input
+              id="prod-colors"
+              type="text"
+              value={colorsText}
+              onChange={(e) => setColorsText(e.target.value)}
+              placeholder="Black, White, Emerald"
+              className={inputClass(fieldErrors.colors)}
+            />
+          </FormField>
+        </div>
+
+        <FormField
+          id="prod-material"
+          label="Material"
+          error={fieldErrors.material}
+        >
+          <input
+            id="prod-material"
+            type="text"
+            value={material}
+            onChange={(e) => setMaterial(e.target.value)}
+            placeholder="e.g. Synthetic Leather, Polyester Mesh"
+            className={inputClass(fieldErrors.material)}
           />
         </FormField>
 

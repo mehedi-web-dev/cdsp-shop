@@ -70,6 +70,29 @@ export const CATEGORIES: Category[] = [
     accentClass: "from-violet-500/15 to-purple-500/10 text-violet-700 dark:text-violet-300",
     iconName: "Backpack",
   },
+  {
+    id: "cat-sports-fitness",
+    name: "Sports & Fitness",
+    slug: "sports-fitness",
+    itemCount: 0,
+    tagline: "Football gear, sportswear, training equipment, and accessories.",
+    accentClass: "from-emerald-500/15 to-lime-500/10 text-emerald-700 dark:text-emerald-300",
+    iconName: "Trophy",
+  },
+];
+
+export const SPORTS_PRODUCT_TYPES: string[] = [
+  "Football Boots",
+  "Football Jerseys",
+  "Sports Socks",
+  "Football Shorts",
+  "Track Pants",
+  "Compression Pants / Skin Pants",
+  "Shin Guards",
+  "Goalkeeper Gloves",
+  "Footballs",
+  "Training Equipment",
+  "Sports Accessories",
 ];
 
 export const PRODUCTS: Product[] = [

@@ -11,7 +11,8 @@ export interface Category {
     | "Shirt"
     | "Lamp"
     | "Watch"
-    | "Backpack";
+    | "Backpack"
+    | "Trophy";
 }
 
 export interface Product {
@@ -25,6 +26,12 @@ export interface Product {
   reviewCount: number;
   badge?: "New" | "Best Seller" | "Sale" | "Limited";
   colors: string[];
+  sizes?: string[];
+  brand?: string;
+  tags?: string[];
+  productType?: string;
+  gender?: string;
+  material?: string;
   description: string;
   inStock: boolean;
   stock?: number;

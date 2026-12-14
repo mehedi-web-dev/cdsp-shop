@@ -5,6 +5,7 @@ import {
   Lamp,
   Laptop,
   Shirt,
+  Trophy,
   Watch,
 } from "lucide-react";
 import Link from "next/link";
@@ -18,6 +19,7 @@ const ICON_MAP: Record<Category["iconName"], typeof Headphones> = {
   Lamp,
   Watch,
   Backpack,
+  Trophy,
 };
 
 interface CategorySectionProps {

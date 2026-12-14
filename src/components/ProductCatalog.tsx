@@ -50,14 +50,49 @@ export function ProductCatalog({
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedProductType, setSelectedProductType] = useState("all");
+  const [selectedSize, setSelectedSize] = useState("all");
+  const [selectedBrand, setSelectedBrand] = useState("all");
   const [priceRange, setPriceRange] = useState<PriceRange>("all");
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [currentPage, setCurrentPage] = useState(1);
 
+  const availableProductTypes = useMemo(() => {
+    const types = new Set<string>();
+    for (const p of products) {
+      if (p.productType) types.add(p.productType);
+      for (const t of p.tags ?? []) {
+        if (t) types.add(t);
+      }
+    }
+    return Array.from(types).sort((a, b) => a.localeCompare(b));
+  }, [products]);
+
+  const availableSizes = useMemo(() => {
+    const sizes = new Set<string>();
+    for (const p of products) {
+      for (const s of p.sizes ?? []) {
+        if (s) sizes.add(s);
+      }
+    }
+    return Array.from(sizes);
+  }, [products]);
+
+  const availableBrands = useMemo(() => {
+    const brands = new Set<string>();
+    for (const p of products) {
+      if (p.brand) brands.add(p.brand);
+    }
+    return Array.from(brands).sort((a, b) => a.localeCompare(b));
+  }, [products]);
+
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
     selectedCategory !== "all" ||
+    selectedProductType !== "all" ||
+    selectedSize !== "all" ||
+    selectedBrand !== "all" ||
     priceRange !== "all" ||
     inStockOnly ||
     sortBy !== "newest";
@@ -65,6 +100,9 @@ export function ProductCatalog({
   const resetFilters = () => {
     setSearchQuery("");
     setSelectedCategory("all");
+    setSelectedProductType("all");
+    setSelectedSize("all");
+    setSelectedBrand("all");
     setPriceRange("all");
     setInStockOnly(false);
     setSortBy("newest");
@@ -79,7 +117,10 @@ export function ProductCatalog({
         q &&
         !product.name.toLowerCase().includes(q) &&
         !product.description.toLowerCase().includes(q) &&
-        !product.category.toLowerCase().includes(q)
+        !product.category.toLowerCase().includes(q) &&
+        !(product.brand || "").toLowerCase().includes(q) &&
+        !(product.productType || "").toLowerCase().includes(q) &&
+        !(product.tags ?? []).some((t) => t.toLowerCase().includes(q))
       ) {
         return false;
       }
@@ -88,6 +129,30 @@ export function ProductCatalog({
         showCategoryFilter &&
         selectedCategory !== "all" &&
         product.category !== selectedCategory
+      ) {
+        return false;
+      }
+
+      if (selectedProductType !== "all") {
+        const target = selectedProductType.toLowerCase();
+        const matchesType =
+          (product.productType || "").toLowerCase() === target ||
+          (product.tags ?? []).some((t) => t.toLowerCase() === target);
+        if (!matchesType) return false;
+      }
+
+      if (
+        selectedSize !== "all" &&
+        !(product.sizes ?? []).some(
+          (s) => s.toLowerCase() === selectedSize.toLowerCase()
+        )
+      ) {
+        return false;
+      }
+
+      if (
+        selectedBrand !== "all" &&
+        (product.brand || "").toLowerCase() !== selectedBrand.toLowerCase()
       ) {
         return false;
       }
@@ -124,6 +189,9 @@ export function ProductCatalog({
     products,
     searchQuery,
     selectedCategory,
+    selectedProductType,
+    selectedSize,
+    selectedBrand,
     priceRange,
     inStockOnly,
     sortBy,
@@ -267,6 +335,84 @@ export function ProductCatalog({
               </div>
             </div>
           </div>
+
+          {(availableProductTypes.length > 0 ||
+            availableSizes.length > 0 ||
+            availableBrands.length > 0) && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {availableProductTypes.length > 0 && (
+                <div>
+                  <label htmlFor="type-filter" className="sr-only">
+                    Filter by product type
+                  </label>
+                  <select
+                    id="type-filter"
+                    value={selectedProductType}
+                    onChange={(e) => {
+                      setSelectedProductType(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                  >
+                    <option value="all">All Product Types</option>
+                    {availableProductTypes.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {availableSizes.length > 0 && (
+                <div>
+                  <label htmlFor="size-filter" className="sr-only">
+                    Filter by size
+                  </label>
+                  <select
+                    id="size-filter"
+                    value={selectedSize}
+                    onChange={(e) => {
+                      setSelectedSize(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                  >
+                    <option value="all">All Sizes</option>
+                    {availableSizes.map((s) => (
+                      <option key={s} value={s}>
+                        Size: {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {availableBrands.length > 0 && (
+                <div>
+                  <label htmlFor="brand-filter" className="sr-only">
+                    Filter by brand
+                  </label>
+                  <select
+                    id="brand-filter"
+                    value={selectedBrand}
+                    onChange={(e) => {
+                      setSelectedBrand(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                  >
+                    <option value="all">All Brands</option>
+                    {availableBrands.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">

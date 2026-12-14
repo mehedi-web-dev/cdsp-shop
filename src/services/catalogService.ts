@@ -21,6 +21,13 @@ interface ApiProduct {
   stock: number;
   images?: string[];
   category?: ApiCategory | string;
+  brand?: string;
+  tags?: string[];
+  sizes?: string[];
+  colors?: string[];
+  gender?: string;
+  productType?: string;
+  material?: string;
   isFeatured?: boolean;
   isActive?: boolean;
 }
@@ -41,6 +48,8 @@ function inferVisualType(categoryName: string, slug: string): Product["visualTyp
 
 function inferIconName(slug: string): Category["iconName"] {
   const s = slug.toLowerCase();
+  if (s.includes("sport") || s.includes("fitness") || s.includes("football"))
+    return "Trophy";
   if (s.includes("elec") || s.includes("audio")) return "Headphones";
   if (s.includes("fash") || s.includes("apparel")) return "Shirt";
   if (s.includes("home") || s.includes("living")) return "Lamp";
@@ -77,7 +86,16 @@ export function mapApiProduct(p: ApiProduct): Product {
     rating: 4.8,
     reviewCount: 24,
     badge: hasDiscount ? "Sale" : p.isFeatured ? "Best Seller" : "New",
-    colors: ["#18181b", "#059669", "#312e81"],
+    colors:
+      p.colors && p.colors.length > 0
+        ? p.colors
+        : ["#18181b", "#059669", "#312e81"],
+    sizes: p.sizes ?? [],
+    brand: p.brand || "",
+    tags: p.tags ?? [],
+    productType: p.productType || "",
+    gender: p.gender || "",
+    material: p.material || "",
     description: p.shortDescription || p.description,
     inStock: Boolean(p.isActive ?? true) && p.stock > 0,
     stock: p.stock,

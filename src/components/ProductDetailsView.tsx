@@ -44,6 +44,7 @@ export function ProductDetailsView({
   const { user, isAuthenticated } = useAuth();
   const { wishlistIds, toggleWishlist, addToCart } = useShop();
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "");
   const [activeView, setActiveView] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
@@ -351,6 +352,77 @@ export function ProductDetailsView({
                 ))}
               </div>
             </div>
+
+            {/* Size selector (when sizes exist) */}
+            {product.sizes && product.sizes.length > 0 && (
+              <div className="space-y-2.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  Size
+                </p>
+                <div
+                  className="flex flex-wrap items-center gap-2"
+                  role="group"
+                  aria-label="Select product size"
+                >
+                  {product.sizes.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      aria-pressed={selectedSize === size}
+                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        selectedSize === size
+                          ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
+                          : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Product attributes */}
+            {(product.brand ||
+              product.productType ||
+              product.gender ||
+              product.material) && (
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-2xl border border-zinc-200 bg-stone-50 p-4 text-xs dark:border-zinc-800 dark:bg-zinc-900/50">
+                {product.brand && (
+                  <div>
+                    <dt className="text-zinc-500 dark:text-zinc-400">Brand</dt>
+                    <dd className="font-semibold text-zinc-950 dark:text-white">
+                      {product.brand}
+                    </dd>
+                  </div>
+                )}
+                {product.productType && (
+                  <div>
+                    <dt className="text-zinc-500 dark:text-zinc-400">Type</dt>
+                    <dd className="font-semibold text-zinc-950 dark:text-white">
+                      {product.productType}
+                    </dd>
+                  </div>
+                )}
+                {product.gender && (
+                  <div>
+                    <dt className="text-zinc-500 dark:text-zinc-400">Gender</dt>
+                    <dd className="font-semibold capitalize text-zinc-950 dark:text-white">
+                      {product.gender}
+                    </dd>
+                  </div>
+                )}
+                {product.material && (
+                  <div>
+                    <dt className="text-zinc-500 dark:text-zinc-400">Material</dt>
+                    <dd className="font-semibold text-zinc-950 dark:text-white">
+                      {product.material}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
 
             {/* Quantity + Action Buttons */}
             <div className="space-y-3 pt-4">
