@@ -14,7 +14,9 @@ import {
   Truck,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { useShop } from "@/context/ShopContext";
 import { CATEGORIES } from "@/data/shop";
 import { AuthServiceError } from "@/services/authService";
@@ -38,6 +40,8 @@ export function ProductDetailsView({
   product,
   relatedProducts,
 }: ProductDetailsViewProps) {
+  const router = useRouter();
+  const { user, isAuthenticated } = useAuth();
   const { wishlistIds, toggleWishlist, addToCart } = useShop();
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [activeView, setActiveView] = useState(0);
@@ -61,6 +65,14 @@ export function ProductDetailsView({
 
   const handleAddToCart = async () => {
     if (!product.inStock || isAdding) return;
+    if (!isAuthenticated) {
+      router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
+      return;
+    }
+    if (user?.role === "admin") {
+      setActionError("Admin accounts cannot add items to a customer cart.");
+      return;
+    }
     setActionError(null);
     setNeedsAuth(false);
     setIsAdding(true);
@@ -71,7 +83,8 @@ export function ProductDetailsView({
       setTimeout(() => setJustAdded(false), 1400);
     } catch (error) {
       if (error instanceof AuthServiceError && error.statusCode === 401) {
-        setNeedsAuth(true);
+        router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
+        return;
       }
       setActionError(
         error instanceof Error ? error.message : "Unable to add to cart."
@@ -83,6 +96,14 @@ export function ProductDetailsView({
 
   const handleToggleWishlist = async () => {
     if (isTogglingWishlist) return;
+    if (!isAuthenticated) {
+      router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
+      return;
+    }
+    if (user?.role === "admin") {
+      setActionError("Admin accounts cannot manage a customer wishlist.");
+      return;
+    }
     setActionError(null);
     setNeedsAuth(false);
     setIsTogglingWishlist(true);
@@ -91,7 +112,8 @@ export function ProductDetailsView({
       await toggleWishlist(product.id);
     } catch (error) {
       if (error instanceof AuthServiceError && error.statusCode === 401) {
-        setNeedsAuth(true);
+        router.push(`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`);
+        return;
       }
       setActionError(
         error instanceof Error ? error.message : "Unable to update wishlist."

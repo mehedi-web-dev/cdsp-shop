@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function WishlistPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute allowedRoles={["customer"]} forbiddenRedirect="/admin">
       <WishlistView />
     </ProtectedRoute>
   );

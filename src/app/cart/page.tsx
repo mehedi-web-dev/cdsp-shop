@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function CartPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute allowedRoles={["customer"]} forbiddenRedirect="/admin">
       <CartView />
     </ProtectedRoute>
   );

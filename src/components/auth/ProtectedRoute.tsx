@@ -4,20 +4,63 @@ import {
   Loader2,
   LogIn,
   RefreshCw,
+  ShieldAlert,
   User as UserIcon,
   UserPlus,
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
 
 interface ProtectedRouteProps {
   children: ReactNode;
+  allowedRoles?: string[];
+  forbiddenRedirect?: string;
 }
 
-export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { isAuthenticated, isLoading, networkError, refreshUser } = useAuth();
+export function ProtectedRoute({
+  children,
+  allowedRoles,
+  forbiddenRedirect,
+}: ProtectedRouteProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, isAuthenticated, isLoading, networkError, refreshUser } =
+    useAuth();
+
+  const loginHref = pathname
+    ? `/login?redirect=${encodeURIComponent(pathname)}`
+    : "/login";
+
+  const isRoleForbidden = Boolean(
+    isAuthenticated &&
+      user &&
+      allowedRoles &&
+      !allowedRoles.includes(user.role)
+  );
+
+  useEffect(() => {
+    if (isLoading || networkError) return;
+
+    if (!isAuthenticated) {
+      router.replace(loginHref);
+      return;
+    }
+
+    if (isRoleForbidden && forbiddenRedirect) {
+      router.replace(forbiddenRedirect);
+    }
+  }, [
+    isLoading,
+    networkError,
+    isAuthenticated,
+    isRoleForbidden,
+    forbiddenRedirect,
+    loginHref,
+    router,
+  ]);
 
   if (isLoading) {
     return (
@@ -70,12 +113,11 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
             Authentication required
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600 dark:text-zinc-400">
-            Sign in to view your CDSP Shop profile and protected account
-            details.
+            Redirecting you to sign in...
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/login"
+              href={loginHref}
               className="inline-flex h-11 items-center gap-2 rounded-full bg-zinc-950 px-6 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
@@ -87,6 +129,33 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
             >
               <UserPlus className="h-4 w-4" aria-hidden="true" />
               <span>Create Account</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (isRoleForbidden) {
+    return (
+      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-rose-200 bg-rose-50/70 p-8 text-center dark:border-rose-900 dark:bg-rose-950/30">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-600 dark:text-rose-400">
+            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h2 className="mt-4 text-xl font-bold text-zinc-950 dark:text-white">
+            Customer Account Required
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600 dark:text-zinc-400">
+            Administrator accounts cannot access customer purchasing or checkout
+            pages.
+          </p>
+          <div className="mt-6 flex justify-center">
+            <Link
+              href={forbiddenRedirect ?? "/admin"}
+              className="inline-flex h-11 items-center rounded-full bg-zinc-950 px-6 text-sm font-semibold text-white dark:bg-white dark:text-zinc-950"
+            >
+              Go to Admin Dashboard
             </Link>
           </div>
         </div>

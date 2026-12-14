@@ -2,7 +2,9 @@
 
 import { Check, Heart, Loader2, ShoppingBag, Star } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { AuthServiceError } from "@/services/authService";
 import type { Product } from "@/types/shop";
 import { formatCurrency } from "@/utils/currency";
@@ -21,6 +23,8 @@ export function ProductCard({
   onToggleWishlist,
   onAddToCart,
 }: ProductCardProps) {
+  const router = useRouter();
+  const { user, isAuthenticated } = useAuth();
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [justAdded, setJustAdded] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -30,6 +34,14 @@ export function ProductCard({
 
   const handleAdd = async () => {
     if (!product.inStock || isAdding) return;
+    if (!isAuthenticated) {
+      router.push("/login?redirect=/cart");
+      return;
+    }
+    if (user?.role === "admin") {
+      setFeedbackError("Admin accounts cannot add items to a customer cart.");
+      return;
+    }
     setFeedbackError(null);
     setNeedsAuth(false);
     setIsAdding(true);
@@ -40,7 +52,8 @@ export function ProductCard({
       setTimeout(() => setJustAdded(false), 1200);
     } catch (error) {
       if (error instanceof AuthServiceError && error.statusCode === 401) {
-        setNeedsAuth(true);
+        router.push("/login?redirect=/cart");
+        return;
       }
       setFeedbackError(
         error instanceof Error ? error.message : "Unable to add to cart."
@@ -52,6 +65,14 @@ export function ProductCard({
 
   const handleWishlist = async () => {
     if (isTogglingWishlist) return;
+    if (!isAuthenticated) {
+      router.push("/login?redirect=/wishlist");
+      return;
+    }
+    if (user?.role === "admin") {
+      setFeedbackError("Admin accounts cannot manage a customer wishlist.");
+      return;
+    }
     setFeedbackError(null);
     setNeedsAuth(false);
     setIsTogglingWishlist(true);
@@ -60,7 +81,8 @@ export function ProductCard({
       await onToggleWishlist(product.id);
     } catch (error) {
       if (error instanceof AuthServiceError && error.statusCode === 401) {
-        setNeedsAuth(true);
+        router.push("/login?redirect=/wishlist");
+        return;
       }
       setFeedbackError(
         error instanceof Error ? error.message : "Unable to update wishlist."
