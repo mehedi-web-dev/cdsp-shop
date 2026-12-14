@@ -190,10 +190,10 @@ export function AccountOverview() {
             tracking links will appear here.
           </p>
           <Link
-            href="/products"
+            href="/account/orders"
             className="mt-4 inline-flex text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
           >
-            Explore products →
+            View order history →
           </Link>
         </div>
 

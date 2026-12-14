@@ -30,7 +30,6 @@ export function CartView() {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [checkoutNotice, setCheckoutNotice] = useState(false);
 
   const handleQuantityChange = async (productId: string, nextQty: number) => {
     if (nextQty < 1) return;
@@ -316,20 +315,13 @@ export function CartView() {
             </div>
 
             <div className="mt-6 space-y-3">
-              <button
-                type="button"
-                onClick={() => setCheckoutNotice((prev) => !prev)}
+              <Link
+                href="/checkout"
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-6 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              {checkoutNotice && (
-                <p className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-center text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">
-                  Checkout flow will be connected in the next milestone.
-                </p>
-              )}
+              </Link>
 
               <Link
                 href="/products"
