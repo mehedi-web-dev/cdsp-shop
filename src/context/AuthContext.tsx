@@ -40,55 +40,78 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [networkError, setNetworkError] = useState<string | null>(null);
-  const initializedRef = useRef(false);
+  const userRef = useRef<User | null>(null);
+  const inFlightRefreshRef = useRef<Promise<User | null> | null>(null);
+
+  const updateUser = useCallback((nextUser: User | null) => {
+    userRef.current = nextUser;
+    setUser(nextUser);
+  }, []);
 
   const refreshUser = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const currentUser = await fetchCurrentUser();
-      setUser(currentUser);
-      setNetworkError(null);
-      return currentUser;
-    } catch (error) {
-      if (error instanceof AuthServiceError && error.kind === "NETWORK_ERROR") {
-        setNetworkError(error.message);
-        return user;
-      }
-      if (error instanceof AuthServiceError && error.statusCode === 401) {
-        setUser(null);
-        setNetworkError(null);
-        return null;
-      }
-      setNetworkError(
-        error instanceof Error
-          ? error.message
-          : "Unable to verify authentication status."
-      );
-      return user;
-    } finally {
-      setIsLoading(false);
+    if (inFlightRefreshRef.current) {
+      return inFlightRefreshRef.current;
     }
-  }, [user]);
 
-  useEffect(() => {
-    if (initializedRef.current) return;
-    initializedRef.current = true;
+    setIsLoading(true);
 
-    let active = true;
-
-    fetchCurrentUser()
+    const request = fetchCurrentUser()
       .then((currentUser) => {
-        if (!active) return;
-        setUser(currentUser);
+        updateUser(currentUser);
         setNetworkError(null);
+        return currentUser;
       })
       .catch((error) => {
+        if (
+          error instanceof AuthServiceError &&
+          error.kind === "NETWORK_ERROR"
+        ) {
+          setNetworkError(error.message);
+          return userRef.current;
+        }
+        if (error instanceof AuthServiceError && error.statusCode === 401) {
+          updateUser(null);
+          setNetworkError(null);
+          return null;
+        }
+        setNetworkError(
+          error instanceof Error
+            ? error.message
+            : "Unable to verify authentication status."
+        );
+        return userRef.current;
+      })
+      .finally(() => {
+        inFlightRefreshRef.current = null;
+        setIsLoading(false);
+      });
+
+    inFlightRefreshRef.current = request;
+    return request;
+  }, [updateUser]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadInitialUser = async () => {
+      try {
+        const currentUser = await fetchCurrentUser();
+        if (!active) return;
+        updateUser(currentUser);
+        setNetworkError(null);
+      } catch (error) {
         if (!active) return;
         if (
           error instanceof AuthServiceError &&
           error.kind === "NETWORK_ERROR"
         ) {
           setNetworkError(error.message);
+        } else if (
+          error instanceof AuthServiceError &&
+          error.statusCode === 401
+        ) {
+          updateUser(null);
+          setNetworkError(null);
         } else {
           setNetworkError(
             error instanceof Error
@@ -96,35 +119,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               : "Unable to verify authentication status."
           );
         }
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadInitialUser();
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [updateUser]);
 
-  const login = useCallback(async (payload: LoginPayload) => {
-    const response = await loginUser(payload);
-    setUser(response.data.user);
-    setNetworkError(null);
-    return response.data.user;
-  }, []);
+  const login = useCallback(
+    async (payload: LoginPayload) => {
+      const response = await loginUser(payload);
+      updateUser(response.data.user);
+      setNetworkError(null);
+      setIsLoading(false);
+      return response.data.user;
+    },
+    [updateUser]
+  );
 
-  const register = useCallback(async (payload: RegisterPayload) => {
-    const response = await registerUser(payload);
-    setUser(response.data.user);
-    setNetworkError(null);
-    return response;
-  }, []);
+  const register = useCallback(
+    async (payload: RegisterPayload) => {
+      const response = await registerUser(payload);
+      updateUser(response.data.user);
+      setNetworkError(null);
+      setIsLoading(false);
+      return response;
+    },
+    [updateUser]
+  );
 
   const logout = useCallback(async () => {
     await logoutUser();
-    setUser(null);
+    updateUser(null);
     setNetworkError(null);
-  }, []);
+    setIsLoading(false);
+  }, [updateUser]);
 
   const value = useMemo(
     () => ({

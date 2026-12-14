@@ -44,27 +44,40 @@ export class AuthServiceError extends Error {
   }
 }
 
+const REQUEST_TIMEOUT_MS = 10000;
+
 async function requestJson<T>(
   endpoint: string,
   options: RequestInit
 ): Promise<T> {
   const url = `${getApiBaseUrl()}${endpoint}`;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   let response: Response;
   try {
     response = await fetch(url, {
       ...options,
       credentials: "include",
+      signal: options.signal ?? controller.signal,
       headers: {
         "Content-Type": "application/json",
         ...(options.headers ?? {}),
       },
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new AuthServiceError(
+        "Authentication request timed out. Please check if the backend server is running.",
+        "NETWORK_ERROR"
+      );
+    }
     throw new AuthServiceError(
       "Unable to reach the authentication server. Please check your connection.",
       "NETWORK_ERROR"
     );
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   let data: Record<string, unknown> | null = null;
