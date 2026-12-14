@@ -4,6 +4,7 @@ import {
   Check,
   ChevronRight,
   Heart,
+  Loader2,
   Minus,
   Plus,
   RotateCcw,
@@ -16,6 +17,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useShop } from "@/context/ShopContext";
 import { CATEGORIES } from "@/data/shop";
+import { AuthServiceError } from "@/services/authService";
 import type { Product } from "@/types/shop";
 import { ProductCard } from "./ProductCard";
 import { ProductVisual } from "./ProductVisual";
@@ -40,6 +42,10 @@ export function ProductDetailsView({
   const [activeView, setActiveView] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
+  const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [needsAuth, setNeedsAuth] = useState(false);
 
   const wishlisted = wishlistIds.includes(product.id);
   const categoryObj = CATEGORIES.find((c) => c.name === product.category);
@@ -52,11 +58,46 @@ export function ProductDetailsView({
         )
       : null;
 
-  const handleAddToCart = () => {
-    if (!product.inStock) return;
-    addToCart(product.id, quantity);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1400);
+  const handleAddToCart = async () => {
+    if (!product.inStock || isAdding) return;
+    setActionError(null);
+    setNeedsAuth(false);
+    setIsAdding(true);
+
+    try {
+      await addToCart(product.id, quantity);
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1400);
+    } catch (error) {
+      if (error instanceof AuthServiceError && error.statusCode === 401) {
+        setNeedsAuth(true);
+      }
+      setActionError(
+        error instanceof Error ? error.message : "Unable to add to cart."
+      );
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  const handleToggleWishlist = async () => {
+    if (isTogglingWishlist) return;
+    setActionError(null);
+    setNeedsAuth(false);
+    setIsTogglingWishlist(true);
+
+    try {
+      await toggleWishlist(product.id);
+    } catch (error) {
+      if (error instanceof AuthServiceError && error.statusCode === 401) {
+        setNeedsAuth(true);
+      }
+      setActionError(
+        error instanceof Error ? error.message : "Unable to update wishlist."
+      );
+    } finally {
+      setIsTogglingWishlist(false);
+    }
   };
 
   return (
@@ -313,18 +354,23 @@ export function ProductDetailsView({
                 {/* Add to Cart */}
                 <button
                   type="button"
-                  disabled={!product.inStock}
-                  onClick={handleAddToCart}
+                  disabled={!product.inStock || isAdding}
+                  onClick={() => void handleAddToCart()}
                   className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
                     !product.inStock
                       ? "cursor-not-allowed bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-500"
                       : justAdded
                         ? "bg-emerald-600 text-white"
-                        : "bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                        : "bg-zinc-950 text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                   }`}
                 >
                   {!product.inStock ? (
                     <span>Out of Stock</span>
+                  ) : isAdding ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Adding...</span>
+                    </>
                   ) : justAdded ? (
                     <>
                       <Check className="h-4 w-4" />
@@ -341,12 +387,13 @@ export function ProductDetailsView({
                 {/* Wishlist */}
                 <button
                   type="button"
-                  onClick={() => toggleWishlist(product.id)}
+                  disabled={isTogglingWishlist}
+                  onClick={() => void handleToggleWishlist()}
                   aria-pressed={wishlisted}
                   aria-label={
                     wishlisted ? "Remove from wishlist" : "Add to wishlist"
                   }
-                  className={`inline-flex h-12 w-12 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
+                  className={`inline-flex h-12 w-12 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-50 ${
                     wishlisted
                       ? "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400"
                       : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -357,6 +404,20 @@ export function ProductDetailsView({
                   />
                 </button>
               </div>
+
+              {actionError && (
+                <p
+                  role="alert"
+                  className="text-xs font-medium text-rose-600 dark:text-rose-400"
+                >
+                  {actionError}{" "}
+                  {needsAuth && (
+                    <Link href="/login" className="underline">
+                      Sign in
+                    </Link>
+                  )}
+                </p>
+              )}
             </div>
           </div>
 

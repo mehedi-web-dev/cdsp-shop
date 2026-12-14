@@ -213,10 +213,10 @@ export function AccountOverview() {
             wishlist.
           </p>
           <Link
-            href="/products"
+            href="/wishlist"
             className="mt-4 inline-flex text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
           >
-            Browse catalog →
+            View wishlist →
           </Link>
         </div>
       </div>

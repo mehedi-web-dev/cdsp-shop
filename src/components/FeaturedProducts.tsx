@@ -10,8 +10,8 @@ interface FeaturedProductsProps {
   subtitle: string;
   products: Product[];
   wishlistIds: string[];
-  onToggleWishlist: (productId: string) => void;
-  onAddToCart: (productId: string) => void;
+  onToggleWishlist: (productId: string) => Promise<void> | void;
+  onAddToCart: (productId: string) => Promise<void> | void;
 }
 
 export function FeaturedProducts({

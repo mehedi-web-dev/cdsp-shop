@@ -69,8 +69,8 @@ export function Header({ cartCount, wishlistCount }: HeaderProps) {
               <User className="h-5 w-5" />
             </Link>
 
-            <button
-              type="button"
+            <Link
+              href="/wishlist"
               aria-label={`Wishlist (${wishlistCount} items)`}
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
@@ -80,10 +80,10 @@ export function Header({ cartCount, wishlistCount }: HeaderProps) {
                   {wishlistCount}
                 </span>
               )}
-            </button>
+            </Link>
 
-            <button
-              type="button"
+            <Link
+              href="/cart"
               aria-label={`Shopping cart (${cartCount} items)`}
               className="relative inline-flex h-10 items-center gap-2 rounded-full bg-zinc-950 px-3.5 text-sm font-medium text-white transition-all hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
@@ -92,7 +92,7 @@ export function Header({ cartCount, wishlistCount }: HeaderProps) {
               <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1.5 text-[11px] font-bold text-white">
                 {cartCount}
               </span>
-            </button>
+            </Link>
           </div>
         </div>
 
