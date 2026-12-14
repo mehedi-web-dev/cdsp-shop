@@ -1,6 +1,8 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { PRODUCTS } from "@/data/shop";
 
@@ -10,6 +12,7 @@ interface SearchBarProps {
 }
 
 export function SearchBar({ className = "", onSelectProduct }: SearchBarProps) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
 
@@ -25,11 +28,19 @@ export function SearchBar({ className = "", onSelectProduct }: SearchBarProps) {
 
   const showDropdown = focused && query.trim().length > 0;
 
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setFocused(false);
+    router.push(`/products?q=${encodeURIComponent(trimmed)}`);
+  };
+
   return (
     <div className={`relative w-full ${className}`}>
       <form
         role="search"
-        onSubmit={(e) => e.preventDefault()}
+        onSubmit={handleSubmit}
         className="relative flex items-center"
       >
         <Search
@@ -68,8 +79,8 @@ export function SearchBar({ className = "", onSelectProduct }: SearchBarProps) {
             <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {results.map((product) => (
                 <li key={product.id}>
-                  <a
-                    href={`#${product.section}`}
+                  <Link
+                    href={`/products/${product.slug}`}
                     onMouseDown={() => {
                       onSelectProduct?.(product.id);
                       setFocused(false);
@@ -87,7 +98,7 @@ export function SearchBar({ className = "", onSelectProduct }: SearchBarProps) {
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                       ${product.price}
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

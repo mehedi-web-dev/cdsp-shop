@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart, Menu, ShoppingBag, User, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Navigation } from "./Navigation";
 import { SearchBar } from "./SearchBar";
@@ -33,8 +34,8 @@ export function Header({ cartCount, wishlistCount }: HeaderProps) {
               )}
             </button>
 
-            <a
-              href="#top"
+            <Link
+              href="/"
               className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-950 text-sm font-bold tracking-tight text-white shadow-sm dark:bg-white dark:text-zinc-950">
@@ -48,7 +49,7 @@ export function Header({ cartCount, wishlistCount }: HeaderProps) {
                   Modern Essentials
                 </span>
               </div>
-            </a>
+            </Link>
           </div>
 
           {/* Center: Desktop Navigation */}

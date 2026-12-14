@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import type { Product } from "@/types/shop";
 import { ProductCard } from "./ProductCard";
 
@@ -45,13 +46,13 @@ export function FeaturedProducts({
           </p>
         </div>
 
-        <a
-          href="#categories"
+        <Link
+          href="/products"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-700 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
         >
           <span>Shop all</span>
           <ArrowRight className="h-4 w-4" />
-        </a>
+        </Link>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

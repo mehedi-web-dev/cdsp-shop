@@ -7,12 +7,12 @@ export const ANNOUNCEMENTS: string[] = [
 ];
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: "New Arrivals", href: "#new-arrivals", badge: "New" },
-  { label: "Categories", href: "#categories" },
-  { label: "Featured", href: "#featured" },
-  { label: "Best Sellers", href: "#best-sellers" },
-  { label: "Deals", href: "#promo", badge: "Save" },
-  { label: "Journal", href: "#newsletter" },
+  { label: "All Products", href: "/products" },
+  { label: "New Arrivals", href: "/#new-arrivals", badge: "New" },
+  { label: "Categories", href: "/#categories" },
+  { label: "Featured", href: "/#featured" },
+  { label: "Best Sellers", href: "/#best-sellers" },
+  { label: "Deals", href: "/#promo", badge: "Save" },
 ];
 
 export const CATEGORIES: Category[] = [
@@ -117,7 +117,7 @@ export const PRODUCTS: Product[] = [
     badge: "Sale",
     colors: ["#1c1917", "#f5f5f4", "#b45309"],
     description: "Stepless warm-to-cool dimming with weighted base.",
-    inStock: true,
+    inStock: false,
     visualType: "lamp",
     section: "featured",
   },

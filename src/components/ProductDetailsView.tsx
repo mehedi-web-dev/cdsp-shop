@@ -1,0 +1,422 @@
+"use client";
+
+import {
+  Check,
+  ChevronRight,
+  Heart,
+  Minus,
+  Plus,
+  RotateCcw,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  Truck,
+} from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useShop } from "@/context/ShopContext";
+import { CATEGORIES } from "@/data/shop";
+import type { Product } from "@/types/shop";
+import { ProductCard } from "./ProductCard";
+import { ProductVisual } from "./ProductVisual";
+
+interface ProductDetailsViewProps {
+  product: Product;
+  relatedProducts: Product[];
+}
+
+const GALLERY_VIEWS = [
+  { id: "studio", label: "Studio Front", bgClass: "from-stone-100 to-zinc-100 dark:from-zinc-900 dark:to-zinc-800/80" },
+  { id: "angled", label: "Detail View", bgClass: "from-emerald-500/10 to-teal-500/10 dark:from-emerald-950/40 dark:to-zinc-900" },
+  { id: "edition", label: "Edition Preview", bgClass: "from-indigo-500/10 to-sky-500/10 dark:from-indigo-950/40 dark:to-zinc-900" },
+];
+
+export function ProductDetailsView({
+  product,
+  relatedProducts,
+}: ProductDetailsViewProps) {
+  const { wishlistIds, toggleWishlist, addToCart } = useShop();
+  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const [activeView, setActiveView] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const wishlisted = wishlistIds.includes(product.id);
+  const categoryObj = CATEGORIES.find((c) => c.name === product.category);
+
+  const discountPercent =
+    product.originalPrice && product.originalPrice > product.price
+      ? Math.round(
+          ((product.originalPrice - product.price) / product.originalPrice) *
+            100
+        )
+      : null;
+
+  const handleAddToCart = () => {
+    if (!product.inStock) return;
+    addToCart(product.id, quantity);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1400);
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400"
+      >
+        <Link href="/" className="hover:text-zinc-950 dark:hover:text-white">
+          Home
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <Link
+          href="/products"
+          className="hover:text-zinc-950 dark:hover:text-white"
+        >
+          Products
+        </Link>
+        {categoryObj && (
+          <>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <Link
+              href={`/categories/${categoryObj.slug}`}
+              className="hover:text-zinc-950 dark:hover:text-white"
+            >
+              {categoryObj.name}
+            </Link>
+          </>
+        )}
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="font-medium text-zinc-900 dark:text-zinc-200">
+          {product.name}
+        </span>
+      </nav>
+
+      {/* Main product layout */}
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left: Product Image Gallery */}
+        <div className="space-y-4 lg:col-span-6">
+          <div
+            className={`relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-3xl border border-zinc-200 bg-gradient-to-br p-8 text-zinc-900 dark:border-zinc-800 dark:text-zinc-100 ${GALLERY_VIEWS[activeView].bgClass}`}
+          >
+            {discountPercent !== null && (
+              <span className="absolute left-5 top-5 rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold text-white">
+                Save {discountPercent}%
+              </span>
+            )}
+            {product.badge && discountPercent === null && (
+              <span className="absolute left-5 top-5 rounded-full bg-zinc-950 px-3 py-1 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950">
+                {product.badge}
+              </span>
+            )}
+
+            <div
+              className={`transition-transform duration-300 ${
+                activeView === 1
+                  ? "scale-110 -rotate-3"
+                  : activeView === 2
+                    ? "scale-95 rotate-3"
+                    : "scale-100"
+              }`}
+            >
+              <ProductVisual
+                type={product.visualType}
+                accentColor={selectedColor}
+                className="h-56 w-72 sm:h-64 sm:w-80"
+              />
+            </div>
+
+            <span className="absolute bottom-4 right-5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-zinc-600 backdrop-blur-sm dark:bg-zinc-950/80 dark:text-zinc-300">
+              {GALLERY_VIEWS[activeView].label}
+            </span>
+          </div>
+
+          {/* Thumbnails */}
+          <div
+            className="grid grid-cols-3 gap-3"
+            role="group"
+            aria-label="Product gallery views"
+          >
+            {GALLERY_VIEWS.map((view, idx) => (
+              <button
+                key={view.id}
+                type="button"
+                onClick={() => setActiveView(idx)}
+                aria-pressed={activeView === idx}
+                className={`flex flex-col items-center justify-center rounded-2xl border bg-gradient-to-br p-3 transition-all ${view.bgClass} ${
+                  activeView === idx
+                    ? "border-zinc-950 ring-2 ring-zinc-950/15 dark:border-white dark:ring-white/20"
+                    : "border-zinc-200 opacity-75 hover:opacity-100 dark:border-zinc-800"
+                }`}
+              >
+                <div
+                  className={
+                    idx === 1
+                      ? "scale-105 -rotate-3"
+                      : idx === 2
+                        ? "scale-95 rotate-3"
+                        : ""
+                  }
+                >
+                  <ProductVisual
+                    type={product.visualType}
+                    accentColor={selectedColor}
+                    className="h-14 w-20 text-zinc-800 dark:text-zinc-200"
+                  />
+                </div>
+                <span className="mt-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+                  {view.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Product Info & Actions */}
+        <div className="flex flex-col justify-between space-y-6 lg:col-span-6">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {categoryObj ? (
+                <Link
+                  href={`/categories/${categoryObj.slug}`}
+                  className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-600 hover:underline dark:text-emerald-400"
+                >
+                  {product.category}
+                </Link>
+              ) : (
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400">
+                  {product.category}
+                </span>
+              )}
+
+              <div className="flex items-center gap-1.5 text-sm">
+                <Star
+                  className="h-4 w-4 fill-amber-400 text-amber-400"
+                  aria-hidden="true"
+                />
+                <span className="font-semibold text-zinc-950 dark:text-white">
+                  {product.rating.toFixed(1)}
+                </span>
+                <span className="text-zinc-500 dark:text-zinc-400">
+                  ({product.reviewCount} reviews)
+                </span>
+              </div>
+            </div>
+
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+              {product.name}
+            </h1>
+
+            {/* Pricing + Discount badge */}
+            <div className="flex flex-wrap items-baseline gap-3">
+              <span className="text-3xl font-bold text-zinc-950 dark:text-white">
+                ${product.price}
+              </span>
+              {product.originalPrice && (
+                <span className="text-lg text-zinc-400 line-through">
+                  ${product.originalPrice}
+                </span>
+              )}
+              {discountPercent !== null && (
+                <span className="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
+                  {discountPercent}% OFF
+                </span>
+              )}
+            </div>
+
+            {/* Stock availability */}
+            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-stone-50 px-3.5 py-1.5 text-xs font-medium dark:border-zinc-800 dark:bg-zinc-900">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  product.inStock ? "bg-emerald-500" : "bg-rose-500"
+                }`}
+                aria-hidden="true"
+              />
+              <span
+                className={
+                  product.inStock
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-rose-700 dark:text-rose-400"
+                }
+              >
+                {product.inStock
+                  ? "In Stock — Ships within 24 hours"
+                  : "Currently Out of Stock"}
+              </span>
+            </div>
+
+            <p className="text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+              {product.description} Engineered with durable, everyday materials
+              and backed by CDSP Shop&apos;s 2-year quality guarantee.
+            </p>
+
+            {/* Color selector */}
+            <div className="space-y-2.5 pt-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Finish / Color
+              </p>
+              <div
+                className="flex items-center gap-2.5"
+                role="group"
+                aria-label="Select product color"
+              >
+                {product.colors.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    onClick={() => setSelectedColor(color)}
+                    aria-label={`Select color ${color}`}
+                    aria-pressed={selectedColor === color}
+                    style={{ backgroundColor: color }}
+                    className={`h-7 w-7 rounded-full border border-black/15 transition-transform ${
+                      selectedColor === color
+                        ? "scale-110 ring-2 ring-zinc-950 ring-offset-2 dark:ring-white dark:ring-offset-zinc-950"
+                        : "hover:scale-105"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Quantity + Action Buttons */}
+            <div className="space-y-3 pt-4">
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Quantity selector */}
+                <div className="inline-flex h-12 items-center rounded-full border border-zinc-300 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-900">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    disabled={!product.inStock || quantity <= 1}
+                    aria-label="Decrease quantity"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span
+                    aria-live="polite"
+                    className="w-10 text-center text-sm font-semibold text-zinc-950 dark:text-white"
+                  >
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                    disabled={!product.inStock || quantity >= 10}
+                    aria-label="Increase quantity"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Add to Cart */}
+                <button
+                  type="button"
+                  disabled={!product.inStock}
+                  onClick={handleAddToCart}
+                  className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
+                    !product.inStock
+                      ? "cursor-not-allowed bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-500"
+                      : justAdded
+                        ? "bg-emerald-600 text-white"
+                        : "bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  }`}
+                >
+                  {!product.inStock ? (
+                    <span>Out of Stock</span>
+                  ) : justAdded ? (
+                    <>
+                      <Check className="h-4 w-4" />
+                      <span>Added {quantity} to Cart</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="h-4 w-4" />
+                      <span>Add to Cart — ${product.price * quantity}</span>
+                    </>
+                  )}
+                </button>
+
+                {/* Wishlist */}
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(product.id)}
+                  aria-pressed={wishlisted}
+                  aria-label={
+                    wishlisted ? "Remove from wishlist" : "Add to wishlist"
+                  }
+                  className={`inline-flex h-12 w-12 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
+                    wishlisted
+                      ? "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400"
+                      : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  }`}
+                >
+                  <Heart
+                    className={`h-5 w-5 ${wishlisted ? "fill-rose-600" : ""}`}
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Assurance perks */}
+          <div className="grid grid-cols-1 gap-3 border-t border-zinc-200 pt-6 sm:grid-cols-3 dark:border-zinc-800">
+            <div className="flex items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400">
+              <Truck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>Free shipping $75+</span>
+            </div>
+            <div className="flex items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400">
+              <RotateCcw className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>30-day easy returns</span>
+            </div>
+            <div className="flex items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>2-year CDSP warranty</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Related Products */}
+      {relatedProducts.length > 0 && (
+        <section
+          aria-labelledby="related-heading"
+          className="mt-16 border-t border-zinc-200 pt-12 dark:border-zinc-800"
+        >
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
+                You May Also Like
+              </p>
+              <h2
+                id="related-heading"
+                className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white"
+              >
+                Related Products
+              </h2>
+            </div>
+            <Link
+              href="/products"
+              className="text-sm font-semibold text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+            >
+              View all →
+            </Link>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {relatedProducts.map((item) => (
+              <ProductCard
+                key={item.id}
+                product={item}
+                isWishlisted={wishlistIds.includes(item.id)}
+                onToggleWishlist={toggleWishlist}
+                onAddToCart={(id) => addToCart(id, 1)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

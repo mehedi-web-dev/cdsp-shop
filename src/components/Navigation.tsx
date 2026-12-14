@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { NAV_ITEMS } from "@/data/shop";
 
 interface NavigationProps {
@@ -13,7 +14,7 @@ export function Navigation({
     return (
       <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
         {NAV_ITEMS.map((item) => (
-          <a
+          <Link
             key={item.label}
             href={item.href}
             onClick={onNavigate}
@@ -25,7 +26,7 @@ export function Navigation({
                 {item.badge}
               </span>
             )}
-          </a>
+          </Link>
         ))}
       </nav>
     );
@@ -37,7 +38,7 @@ export function Navigation({
       className="hidden items-center gap-6 lg:flex"
     >
       {NAV_ITEMS.map((item) => (
-        <a
+        <Link
           key={item.label}
           href={item.href}
           className="group relative inline-flex items-center gap-1.5 py-1 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
@@ -52,7 +53,7 @@ export function Navigation({
             aria-hidden="true"
             className="absolute inset-x-0 -bottom-0.5 h-0.5 scale-x-0 rounded-full bg-zinc-900 transition-transform duration-200 group-hover:scale-x-100 dark:bg-white"
           />
-        </a>
+        </Link>
       ))}
     </nav>
   );

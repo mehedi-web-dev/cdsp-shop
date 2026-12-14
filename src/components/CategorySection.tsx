@@ -7,6 +7,7 @@ import {
   Shirt,
   Watch,
 } from "lucide-react";
+import Link from "next/link";
 import { CATEGORIES } from "@/data/shop";
 import type { Category } from "@/types/shop";
 
@@ -38,22 +39,22 @@ export function CategorySection() {
             Featured Categories
           </h2>
         </div>
-        <a
-          href="#featured"
+        <Link
+          href="/products"
           className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-700 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
         >
           <span>View all collections</span>
           <ArrowUpRight className="h-4 w-4" />
-        </a>
+        </Link>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((category) => {
           const Icon = ICON_MAP[category.iconName];
           return (
-            <a
+            <Link
               key={category.id}
-              href="#featured"
+              href={`/categories/${category.slug}`}
               className="group relative flex items-center justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
             >
               <div className="flex items-center gap-4">
@@ -81,7 +82,7 @@ export function CategorySection() {
               >
                 <ArrowUpRight className="h-4 w-4" />
               </span>
-            </a>
+            </Link>
           );
         })}
       </div>
