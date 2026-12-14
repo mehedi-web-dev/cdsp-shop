@@ -37,7 +37,7 @@ export function AnnouncementBar() {
           <ChevronLeft className="h-3.5 w-3.5" />
         </button>
 
-        <p className="flex flex-1 items-center justify-center gap-2 text-center font-medium tracking-wide">
+        <p className="flex min-w-0 flex-1 items-center justify-center gap-2 text-center font-medium tracking-wide">
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
           <span className="truncate">{ANNOUNCEMENTS[index]}</span>
         </p>

@@ -21,7 +21,17 @@ export function BrandLogo({ showTagline = false }: BrandLogoProps) {
           strokeLinecap="round"
         />
         {/* Shopping bag body */}
-        <rect x="4.5" y="9" width="23" height="19.5" rx="5.5" fill="#0F1E3D" />
+        <rect
+          x="4.5"
+          y="9"
+          width="23"
+          height="19.5"
+          rx="5.5"
+          fill="#0F1E3D"
+          stroke="#FFFFFF"
+          strokeOpacity="0.16"
+          strokeWidth="0.75"
+        />
         {/* Distinctive geometric letter C */}
         <path
           d="M19.4 14.9A4.8 4.8 0 1 0 19.4 22.6"
@@ -35,7 +45,7 @@ export function BrandLogo({ showTagline = false }: BrandLogoProps) {
       </svg>
 
       <span className="flex flex-col leading-none">
-        <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">
+        <span className="whitespace-nowrap text-base font-bold tracking-tight text-zinc-950 dark:text-white">
           CDSP Shop
         </span>
         {showTagline && (

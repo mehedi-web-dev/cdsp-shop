@@ -35,13 +35,13 @@ export function Navigation({
   return (
     <nav
       aria-label="Primary navigation"
-      className="hidden items-center gap-6 lg:flex"
+      className="hidden items-center gap-4 xl:gap-6 lg:flex"
     >
       {NAV_ITEMS.map((item) => (
         <Link
           key={item.label}
           href={item.href}
-          className="group relative inline-flex items-center gap-1.5 py-1 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+          className="group relative inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
         >
           <span>{item.label}</span>
           {item.badge && (
