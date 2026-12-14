@@ -219,7 +219,26 @@ export function AdminOrderDetailsView({ orderId }: { orderId: string }) {
                       <p className="text-sm font-semibold text-zinc-950 dark:text-white">
                         {item.name}
                       </p>
-                      <p className="text-xs text-zinc-500">
+                      {(item.selectedSize || item.selectedColor) && (
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+                          {item.selectedSize && (
+                            <span className="rounded-md border border-zinc-200 bg-stone-50 px-2 py-0.5 dark:border-zinc-700 dark:bg-zinc-800">
+                              Size: {item.selectedSize}
+                            </span>
+                          )}
+                          {item.selectedColor && (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-stone-50 px-2 py-0.5 dark:border-zinc-700 dark:bg-zinc-800">
+                              <span
+                                aria-hidden="true"
+                                style={{ backgroundColor: item.selectedColor }}
+                                className="h-2.5 w-2.5 rounded-full border border-black/15"
+                              />
+                              Color: {item.selectedColor}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <p className="mt-0.5 text-xs text-zinc-500">
                         {formatCurrency(item.price)} × {item.quantity}
                       </p>
                     </div>

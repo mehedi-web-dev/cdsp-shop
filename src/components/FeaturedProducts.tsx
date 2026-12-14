@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import type { CartVariantSelection } from "@/types/cart";
 import type { Product } from "@/types/shop";
 import { ProductCard } from "./ProductCard";
 
@@ -11,7 +12,11 @@ interface FeaturedProductsProps {
   products: Product[];
   wishlistIds: string[];
   onToggleWishlist: (productId: string) => Promise<void> | void;
-  onAddToCart: (productId: string) => Promise<void> | void;
+  onAddToCart: (
+    productId: string,
+    quantity?: number,
+    variant?: CartVariantSelection
+  ) => Promise<void> | void;
 }
 
 export function FeaturedProducts({

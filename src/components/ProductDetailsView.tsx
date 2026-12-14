@@ -43,8 +43,10 @@ export function ProductDetailsView({
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
   const { wishlistIds, toggleWishlist, addToCart } = useShop();
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
-  const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "");
+  const hasColors = product.colors.length > 0;
+  const hasSizes = (product.sizes?.length ?? 0) > 0;
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
   const [activeView, setActiveView] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
@@ -74,12 +76,23 @@ export function ProductDetailsView({
       setActionError("Admin accounts cannot add items to a customer cart.");
       return;
     }
+    if (hasSizes && !selectedSize) {
+      setActionError("Please select a size before adding to cart.");
+      return;
+    }
+    if (hasColors && !selectedColor) {
+      setActionError("Please select a color before adding to cart.");
+      return;
+    }
     setActionError(null);
     setNeedsAuth(false);
     setIsAdding(true);
 
     try {
-      await addToCart(product.id, quantity);
+      await addToCart(product.id, quantity, {
+        ...(hasSizes ? { selectedSize } : {}),
+        ...(hasColors ? { selectedColor } : {}),
+      });
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1400);
     } catch (error) {
@@ -325,60 +338,108 @@ export function ProductDetailsView({
               and backed by CDSP Shop&apos;s 2-year quality guarantee.
             </p>
 
-            {/* Color selector */}
-            <div className="space-y-2.5 pt-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Finish / Color
-              </p>
-              <div
-                className="flex items-center gap-2.5"
-                role="group"
-                aria-label="Select product color"
-              >
-                {product.colors.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => setSelectedColor(color)}
-                    aria-label={`Select color ${color}`}
-                    aria-pressed={selectedColor === color}
-                    style={{ backgroundColor: color }}
-                    className={`h-7 w-7 rounded-full border border-black/15 transition-transform ${
-                      selectedColor === color
-                        ? "scale-110 ring-2 ring-zinc-950 ring-offset-2 dark:ring-white dark:ring-offset-zinc-950"
-                        : "hover:scale-105"
+            {/* Color selector (when colors exist) */}
+            {hasColors && (
+              <div className="space-y-2.5 pt-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Color
+                  </span>
+                  <span
+                    className={`font-medium ${
+                      selectedColor
+                        ? "text-zinc-950 dark:text-white"
+                        : "text-amber-600 dark:text-amber-400"
                     }`}
-                  />
-                ))}
+                  >
+                    {selectedColor || "Select a color"}
+                  </span>
+                </div>
+                <div
+                  className="flex flex-wrap items-center gap-2"
+                  role="group"
+                  aria-label="Select product color"
+                >
+                  {product.colors.map((color) => {
+                    const isSelected = selectedColor === color;
+                    return (
+                      <button
+                        key={color}
+                        type="button"
+                        disabled={!product.inStock}
+                        onClick={() => {
+                          setSelectedColor(color);
+                          setActionError(null);
+                        }}
+                        aria-label={`Select color ${color}`}
+                        aria-pressed={isSelected}
+                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          !product.inStock
+                            ? "cursor-not-allowed border-zinc-200 bg-zinc-100 text-zinc-400 line-through opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500"
+                            : isSelected
+                              ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
+                              : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: color }}
+                          className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15"
+                        />
+                        <span>{color}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Size selector (when sizes exist) */}
-            {product.sizes && product.sizes.length > 0 && (
+            {hasSizes && (
               <div className="space-y-2.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Size
-                </p>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Size
+                  </span>
+                  <span
+                    className={`font-medium ${
+                      selectedSize
+                        ? "text-zinc-950 dark:text-white"
+                        : "text-amber-600 dark:text-amber-400"
+                    }`}
+                  >
+                    {selectedSize || "Select a size"}
+                  </span>
+                </div>
                 <div
                   className="flex flex-wrap items-center gap-2"
                   role="group"
                   aria-label="Select product size"
                 >
-                  {product.sizes.map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => setSelectedSize(size)}
-                      aria-pressed={selectedSize === size}
-                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                        selectedSize === size
-                          ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
-                          : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  ))}
+                  {(product.sizes ?? []).map((size) => {
+                    const isSelected = selectedSize === size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        disabled={!product.inStock}
+                        onClick={() => {
+                          setSelectedSize(size);
+                          setActionError(null);
+                        }}
+                        aria-pressed={isSelected}
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          !product.inStock
+                            ? "cursor-not-allowed border-zinc-200 bg-zinc-100 text-zinc-400 line-through opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500"
+                            : isSelected
+                              ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
+                              : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -578,7 +639,9 @@ export function ProductDetailsView({
                 product={item}
                 isWishlisted={wishlistIds.includes(item.id)}
                 onToggleWishlist={toggleWishlist}
-                onAddToCart={(id) => addToCart(id, 1)}
+                onAddToCart={(id, qty, variant) =>
+                  addToCart(id, qty ?? 1, variant)
+                }
               />
             ))}
           </div>

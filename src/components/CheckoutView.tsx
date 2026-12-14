@@ -419,7 +419,7 @@ export function CheckoutView() {
           <ul className="mt-5 divide-y divide-zinc-200 dark:divide-zinc-800">
             {cartItems.map((item) => (
               <li
-                key={item.product._id}
+                key={`${item.product._id}::${item.selectedSize ?? ""}::${item.selectedColor ?? ""}`}
                 className="flex items-center justify-between gap-3 py-3 text-sm"
               >
                 <div className="flex items-center gap-3">
@@ -442,6 +442,18 @@ export function CheckoutView() {
                     <p className="font-medium text-zinc-950 dark:text-white">
                       {item.product.name}
                     </p>
+                    {(item.selectedSize || item.selectedColor) && (
+                      <p className="mt-0.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+                        {[
+                          item.selectedSize ? `Size: ${item.selectedSize}` : null,
+                          item.selectedColor
+                            ? `Color: ${item.selectedColor}`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" • ")}
+                      </p>
+                    )}
                     <p className="text-xs text-zinc-500 dark:text-zinc-400">
                       Qty: {item.quantity} × {formatCurrency(item.product.price)}
                     </p>

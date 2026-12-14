@@ -13,7 +13,12 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { useShop } from "@/context/ShopContext";
+import type { CartItem, CartVariantSelection } from "@/types/cart";
 import { formatCurrency } from "@/utils/currency";
+
+function getCartItemKey(item: CartItem): string {
+  return `${item.product._id}::${item.selectedSize ?? ""}::${item.selectedColor ?? ""}`;
+}
 
 export function CartView() {
   const {
@@ -28,36 +33,45 @@ export function CartView() {
     refreshCart,
   } = useShop();
 
-  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const handleQuantityChange = async (productId: string, nextQty: number) => {
+  const handleQuantityChange = async (
+    itemKey: string,
+    productId: string,
+    nextQty: number,
+    variant: CartVariantSelection
+  ) => {
     if (nextQty < 1) return;
     setActionError(null);
-    setPendingId(productId);
+    setPendingKey(itemKey);
     try {
-      await updateCartQuantity(productId, nextQty);
+      await updateCartQuantity(productId, nextQty, variant);
     } catch (error) {
       setActionError(
         error instanceof Error ? error.message : "Unable to update quantity."
       );
     } finally {
-      setPendingId(null);
+      setPendingKey(null);
     }
   };
 
-  const handleRemove = async (productId: string) => {
+  const handleRemove = async (
+    itemKey: string,
+    productId: string,
+    variant: CartVariantSelection
+  ) => {
     setActionError(null);
-    setPendingId(productId);
+    setPendingKey(itemKey);
     try {
-      await removeFromCart(productId);
+      await removeFromCart(productId, variant);
     } catch (error) {
       setActionError(
         error instanceof Error ? error.message : "Unable to remove item."
       );
     } finally {
-      setPendingId(null);
+      setPendingKey(null);
     }
   };
 
@@ -164,12 +178,17 @@ export function CartView() {
           <div className="space-y-4 lg:col-span-8">
             {cartItems.map((item) => {
               const product = item.product;
-              const isBusy = pendingId === product._id;
+              const itemKey = getCartItemKey(item);
+              const variant: CartVariantSelection = {
+                selectedSize: item.selectedSize ?? "",
+                selectedColor: item.selectedColor ?? "",
+              };
+              const isBusy = pendingKey === itemKey;
               const unavailable = !product.isActive || product.stock <= 0;
 
               return (
                 <article
-                  key={product._id}
+                  key={itemKey}
                   className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800 dark:bg-zinc-900/60"
                 >
                   <div className="flex items-center gap-4">
@@ -199,6 +218,25 @@ export function CartView() {
                       >
                         {product.name}
                       </Link>
+                      {(item.selectedSize || item.selectedColor) && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+                          {item.selectedSize && (
+                            <span className="rounded-md border border-zinc-200 bg-stone-50 px-2 py-0.5 dark:border-zinc-700 dark:bg-zinc-800">
+                              Size: {item.selectedSize}
+                            </span>
+                          )}
+                          {item.selectedColor && (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-stone-50 px-2 py-0.5 dark:border-zinc-700 dark:bg-zinc-800">
+                              <span
+                                aria-hidden="true"
+                                style={{ backgroundColor: item.selectedColor }}
+                                className="h-2.5 w-2.5 rounded-full border border-black/15"
+                              />
+                              Color: {item.selectedColor}
+                            </span>
+                          )}
+                        </div>
+                      )}
                       <div className="flex items-baseline gap-2">
                         <span className="text-sm font-bold text-zinc-950 dark:text-white">
                           {formatCurrency(product.price)}
@@ -232,8 +270,10 @@ export function CartView() {
                         disabled={isBusy || item.quantity <= 1}
                         onClick={() =>
                           void handleQuantityChange(
+                            itemKey,
                             product._id,
-                            item.quantity - 1
+                            item.quantity - 1,
+                            variant
                           )
                         }
                         aria-label={`Decrease quantity of ${product.name}`}
@@ -253,8 +293,10 @@ export function CartView() {
                         }
                         onClick={() =>
                           void handleQuantityChange(
+                            itemKey,
                             product._id,
-                            item.quantity + 1
+                            item.quantity + 1,
+                            variant
                           )
                         }
                         aria-label={`Increase quantity of ${product.name}`}
@@ -271,7 +313,9 @@ export function CartView() {
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={() => void handleRemove(product._id)}
+                      onClick={() =>
+                        void handleRemove(itemKey, product._id, variant)
+                      }
                       aria-label={`Remove ${product.name} from cart`}
                       className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                     >

@@ -13,12 +13,21 @@ export interface BackendProduct {
   images: string[];
   stock: number;
   isActive: boolean;
+  sizes?: string[];
+  colors?: string[];
   category?: BackendCategoryRef | string;
+}
+
+export interface CartVariantSelection {
+  selectedSize?: string;
+  selectedColor?: string;
 }
 
 export interface CartItem {
   product: BackendProduct;
   quantity: number;
+  selectedSize?: string;
+  selectedColor?: string;
   lineTotal: number;
 }
 

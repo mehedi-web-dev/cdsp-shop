@@ -26,6 +26,8 @@ export interface OrderItem {
   image: string;
   price: number;
   quantity: number;
+  selectedSize?: string;
+  selectedColor?: string;
 }
 
 export interface OrderUserSummary {

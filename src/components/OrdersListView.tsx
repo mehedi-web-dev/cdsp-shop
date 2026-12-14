@@ -171,6 +171,25 @@ export function OrdersListView() {
                   • {order.orderItems.length}{" "}
                   {order.orderItems.length === 1 ? "item" : "items"}
                 </p>
+
+                {order.orderItems.some(
+                  (item) => item.selectedSize || item.selectedColor
+                ) && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {order.orderItems.map((item, idx) => (
+                      <span
+                        key={`${item.product}-${idx}`}
+                        className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                      >
+                        {item.name}
+                        {item.selectedSize ? ` • Size: ${item.selectedSize}` : ""}
+                        {item.selectedColor
+                          ? ` • Color: ${item.selectedColor}`
+                          : ""}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center justify-between gap-4 sm:justify-end">

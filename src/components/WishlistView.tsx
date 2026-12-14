@@ -208,17 +208,30 @@ export function WishlistView() {
                   </div>
 
                   <div className="mt-5 flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={isBusy || unavailable}
-                      onClick={() =>
-                        void handleAddToCart(product._id, product.name)
-                      }
-                      className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-                    >
-                      <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                      <span>{unavailable ? "Unavailable" : "Add to Cart"}</span>
-                    </button>
+                    {(product.sizes?.length ?? 0) > 0 ||
+                    (product.colors?.length ?? 0) > 0 ? (
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                      >
+                        <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                        <span>
+                          {unavailable ? "Unavailable" : "Select Options"}
+                        </span>
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy || unavailable}
+                        onClick={() =>
+                          void handleAddToCart(product._id, product.name)
+                        }
+                        className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                      >
+                        <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                        <span>{unavailable ? "Unavailable" : "Add to Cart"}</span>
+                      </button>
+                    )}
 
                     <button
                       type="button"

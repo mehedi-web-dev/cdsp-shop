@@ -86,10 +86,7 @@ export function mapApiProduct(p: ApiProduct): Product {
     rating: 4.8,
     reviewCount: 24,
     badge: hasDiscount ? "Sale" : p.isFeatured ? "Best Seller" : "New",
-    colors:
-      p.colors && p.colors.length > 0
-        ? p.colors
-        : ["#18181b", "#059669", "#312e81"],
+    colors: p.colors ?? [],
     sizes: p.sizes ?? [],
     brand: p.brand || "",
     tags: p.tags ?? [],

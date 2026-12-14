@@ -23,7 +23,13 @@ import {
   getWishlist,
   removeFromWishlistApi,
 } from "@/services/wishlistService";
-import type { BackendProduct, CartData, CartItem, WishlistData } from "@/types/cart";
+import type {
+  BackendProduct,
+  CartData,
+  CartItem,
+  CartVariantSelection,
+  WishlistData,
+} from "@/types/cart";
 
 interface ShopContextValue {
   cartItems: CartItem[];
@@ -36,9 +42,20 @@ interface ShopContextValue {
   isWishlistLoading: boolean;
   cartError: string | null;
   wishlistError: string | null;
-  addToCart: (productId: string, quantity?: number) => Promise<void>;
-  updateCartQuantity: (productId: string, quantity: number) => Promise<void>;
-  removeFromCart: (productId: string) => Promise<void>;
+  addToCart: (
+    productId: string,
+    quantity?: number,
+    variant?: CartVariantSelection
+  ) => Promise<void>;
+  updateCartQuantity: (
+    productId: string,
+    quantity: number,
+    variant?: CartVariantSelection
+  ) => Promise<void>;
+  removeFromCart: (
+    productId: string,
+    variant?: CartVariantSelection
+  ) => Promise<void>;
   clearCart: () => Promise<void>;
   addToWishlist: (productId: string) => Promise<void>;
   removeFromWishlist: (productId: string) => Promise<void>;
@@ -170,27 +187,35 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   }, [isAuthenticated]);
 
   const addToCart = useCallback(
-    async (productId: string, quantity = 1) => {
+    async (
+      productId: string,
+      quantity = 1,
+      variant?: CartVariantSelection
+    ) => {
       requireAuth();
-      const cart = await addToCartApi(productId, quantity);
+      const cart = await addToCartApi(productId, quantity, variant);
       applyCart(cart);
     },
     [requireAuth, applyCart]
   );
 
   const updateCartQuantity = useCallback(
-    async (productId: string, quantity: number) => {
+    async (
+      productId: string,
+      quantity: number,
+      variant?: CartVariantSelection
+    ) => {
       requireAuth();
-      const cart = await updateCartItemApi(productId, quantity);
+      const cart = await updateCartItemApi(productId, quantity, variant);
       applyCart(cart);
     },
     [requireAuth, applyCart]
   );
 
   const removeFromCart = useCallback(
-    async (productId: string) => {
+    async (productId: string, variant?: CartVariantSelection) => {
       requireAuth();
-      const cart = await removeCartItemApi(productId);
+      const cart = await removeCartItemApi(productId, variant);
       applyCart(cart);
     },
     [requireAuth, applyCart]

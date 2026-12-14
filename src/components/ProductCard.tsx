@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { AuthServiceError } from "@/services/authService";
+import type { CartVariantSelection } from "@/types/cart";
 import type { Product } from "@/types/shop";
 import { formatCurrency } from "@/utils/currency";
 import { ProductVisual } from "./ProductVisual";
@@ -14,7 +15,11 @@ interface ProductCardProps {
   product: Product;
   isWishlisted: boolean;
   onToggleWishlist: (productId: string) => Promise<void> | void;
-  onAddToCart: (productId: string) => Promise<void> | void;
+  onAddToCart: (
+    productId: string,
+    quantity?: number,
+    variant?: CartVariantSelection
+  ) => Promise<void> | void;
 }
 
 export function ProductCard({
@@ -32,8 +37,15 @@ export function ProductCard({
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [needsAuth, setNeedsAuth] = useState(false);
 
+  const hasSizes = (product.sizes?.length ?? 0) > 0;
+  const hasColors = product.colors.length > 0;
+
   const handleAdd = async () => {
     if (!product.inStock || isAdding) return;
+    if (hasSizes) {
+      router.push(`/products/${product.slug}`);
+      return;
+    }
     if (!isAuthenticated) {
       router.push("/login?redirect=/cart");
       return;
@@ -47,7 +59,11 @@ export function ProductCard({
     setIsAdding(true);
 
     try {
-      await onAddToCart(product.id);
+      await onAddToCart(
+        product.id,
+        1,
+        hasColors ? { selectedColor: selectedColor ?? product.colors[0] } : undefined
+      );
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1200);
     } catch (error) {
@@ -261,7 +277,7 @@ export function ProductCard({
             ) : (
               <>
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                <span>Add to Cart</span>
+                <span>{hasSizes ? "Select Options" : "Add to Cart"}</span>
               </>
             )}
           </button>

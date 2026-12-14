@@ -1,7 +1,11 @@
 import { getApiBaseUrl } from "@/lib/apiConfig";
 import { AuthServiceError } from "@/services/authService";
 import type { BackendValidationIssue } from "@/types/auth";
-import type { CartData, CartResponse } from "@/types/cart";
+import type {
+  CartData,
+  CartResponse,
+  CartVariantSelection,
+} from "@/types/cart";
 
 async function requestCart(
   endpoint: string,
@@ -79,26 +83,56 @@ export function getCart(): Promise<CartData> {
 
 export function addToCartApi(
   productId: string,
-  quantity = 1
+  quantity = 1,
+  variant?: CartVariantSelection
 ): Promise<CartData> {
   return requestCart("/cart", {
     method: "POST",
-    body: JSON.stringify({ productId, quantity }),
+    body: JSON.stringify({
+      productId,
+      quantity,
+      ...(variant?.selectedSize ? { selectedSize: variant.selectedSize } : {}),
+      ...(variant?.selectedColor
+        ? { selectedColor: variant.selectedColor }
+        : {}),
+    }),
   });
 }
 
 export function updateCartItemApi(
   productId: string,
-  quantity: number
+  quantity: number,
+  variant?: CartVariantSelection
 ): Promise<CartData> {
   return requestCart(`/cart/${encodeURIComponent(productId)}`, {
     method: "PATCH",
-    body: JSON.stringify({ quantity }),
+    body: JSON.stringify({
+      quantity,
+      ...(variant?.selectedSize !== undefined
+        ? { selectedSize: variant.selectedSize }
+        : {}),
+      ...(variant?.selectedColor !== undefined
+        ? { selectedColor: variant.selectedColor }
+        : {}),
+    }),
   });
 }
 
-export function removeCartItemApi(productId: string): Promise<CartData> {
-  return requestCart(`/cart/${encodeURIComponent(productId)}`, {
+export function removeCartItemApi(
+  productId: string,
+  variant?: CartVariantSelection
+): Promise<CartData> {
+  const params = new URLSearchParams();
+  if (variant?.selectedSize !== undefined) {
+    params.set("selectedSize", variant.selectedSize);
+  }
+  if (variant?.selectedColor !== undefined) {
+    params.set("selectedColor", variant.selectedColor);
+  }
+  const query = params.toString();
+  const suffix = query ? `?${query}` : "";
+
+  return requestCart(`/cart/${encodeURIComponent(productId)}${suffix}`, {
     method: "DELETE",
   });
 }
