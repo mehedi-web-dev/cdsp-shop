@@ -85,10 +85,39 @@ export function HeroSection() {
           nextSlide();
         }
       }}
-      className="relative overflow-hidden bg-[#0F1E3D] text-white"
+      style={{ backgroundColor: "#0F1E3D", color: "#FFFFFF" }}
+      className="relative w-full overflow-hidden"
     >
-      {/* Slides Viewport */}
-      <div className="relative h-[460px] w-full overflow-hidden sm:h-[520px] lg:h-[560px]">
+      {/* 3. Shipping / COD Trust Strip */}
+      <div
+        style={{ backgroundColor: "#0A1429" }}
+        className="relative z-20 border-b border-white/10"
+      >
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-2.5 text-xs font-medium text-zinc-200 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2">
+            <Truck
+              className="h-4 w-4 shrink-0"
+              style={{ color: "#F97316" }}
+              aria-hidden="true"
+            />
+            <span>Free shipping on orders ৳2,000+</span>
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck
+              className="h-4 w-4 shrink-0"
+              style={{ color: "#F97316" }}
+              aria-hidden="true"
+            />
+            <span>Cash on Delivery (COD) nationwide</span>
+          </span>
+        </div>
+      </div>
+
+      {/* 4. Hero Carousel */}
+      <div
+        style={{ minHeight: "460px" }}
+        className="relative w-full overflow-hidden sm:min-h-[500px] lg:min-h-[540px]"
+      >
         {HERO_SLIDES.map((slide, index) => {
           const isActive = index === activeIndex;
           const isCentered = slide.align === "center";
@@ -97,11 +126,19 @@ export function HeroSection() {
             <div
               key={slide.id}
               aria-hidden={!isActive}
-              className={`absolute inset-0 h-full w-full transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${
+              style={{
+                minHeight: "460px",
+                opacity: isActive ? 1 : 0,
+                visibility: isActive ? "visible" : "hidden",
+                transition: prefersReducedMotion
+                  ? "none"
+                  : "opacity 600ms ease-in-out",
+              }}
+              className={
                 isActive
-                  ? "visible z-10 opacity-100"
-                  : "invisible pointer-events-none z-0 opacity-0"
-              }`}
+                  ? "relative z-10 flex w-full items-center"
+                  : "pointer-events-none absolute inset-0 z-0 flex w-full items-center"
+              }
             >
               <Image
                 src={slide.imageUrl}
@@ -115,17 +152,16 @@ export function HeroSection() {
               {/* Brand Navy Scrim Overlay */}
               <div
                 aria-hidden="true"
-                className={`absolute inset-0 ${
-                  isCentered
-                    ? "bg-[#0F1E3D]/75"
-                    : slide.overlayStrength === "strong"
-                      ? "bg-gradient-to-r from-[#0F1E3D]/95 via-[#0F1E3D]/75 to-[#0F1E3D]/35"
-                      : "bg-gradient-to-r from-[#0F1E3D]/85 via-[#0F1E3D]/60 to-transparent"
-                }`}
+                style={{
+                  background: isCentered
+                    ? "rgba(15, 30, 61, 0.76)"
+                    : "linear-gradient(90deg, rgba(15, 30, 61, 0.94) 0%, rgba(15, 30, 61, 0.74) 55%, rgba(15, 30, 61, 0.35) 100%)",
+                }}
+                className="absolute inset-0"
               />
 
               {/* Slide Content */}
-              <div className="relative mx-auto flex h-full max-w-7xl items-center px-4 py-14 sm:px-6 lg:px-8">
+              <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center px-4 py-16 sm:px-14 sm:py-20 lg:px-20 lg:py-24">
                 <div
                   className={`w-full space-y-5 ${
                     isCentered
@@ -139,7 +175,8 @@ export function HeroSection() {
                     }`}
                   >
                     <Sparkles
-                      className="h-3.5 w-3.5 text-[#F97316]"
+                      className="h-3.5 w-3.5"
+                      style={{ color: "#F97316" }}
                       aria-hidden="true"
                     />
                     <span>{slide.badge}</span>
@@ -161,7 +198,8 @@ export function HeroSection() {
                     <Link
                       href={slide.ctaHref}
                       tabIndex={isActive ? 0 : -1}
-                      className="inline-flex h-12 items-center gap-2 rounded-full bg-[#F97316] px-7 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      style={{ backgroundColor: "#F97316" }}
+                      className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                       <span>{slide.ctaLabel}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -183,12 +221,13 @@ export function HeroSection() {
           );
         })}
 
-        {/* Prev / Next Arrows */}
+        {/* Prev / Next Arrows (Desktop/Tablet) */}
         <button
           type="button"
           onClick={prevSlide}
           aria-label="Previous slide"
-          className="absolute left-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#0F1E3D]/70 text-white backdrop-blur-sm transition-colors hover:bg-[#F97316] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:inline-flex lg:left-6"
+          style={{ backgroundColor: "rgba(15, 30, 61, 0.75)" }}
+          className="absolute left-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 text-white backdrop-blur-sm transition-colors hover:border-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:inline-flex lg:left-6"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -197,7 +236,8 @@ export function HeroSection() {
           type="button"
           onClick={nextSlide}
           aria-label="Next slide"
-          className="absolute right-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#0F1E3D]/70 text-white backdrop-blur-sm transition-colors hover:bg-[#F97316] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:inline-flex lg:right-6"
+          style={{ backgroundColor: "rgba(15, 30, 61, 0.75)" }}
+          className="absolute right-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 text-white backdrop-blur-sm transition-colors hover:border-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:inline-flex lg:right-6"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -208,7 +248,8 @@ export function HeroSection() {
             type="button"
             onClick={prevSlide}
             aria-label="Previous slide"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-[#0F1E3D]/75 text-white sm:hidden"
+            style={{ backgroundColor: "rgba(15, 30, 61, 0.8)" }}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-white sm:hidden"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -216,7 +257,8 @@ export function HeroSection() {
           <div
             role="tablist"
             aria-label="Slide navigation"
-            className="flex items-center gap-2 rounded-full bg-[#0F1E3D]/60 px-3 py-1.5 backdrop-blur-sm"
+            style={{ backgroundColor: "rgba(15, 30, 61, 0.65)" }}
+            className="flex items-center gap-2 rounded-full px-3 py-1.5 backdrop-blur-sm"
           >
             {HERO_SLIDES.map((slide, index) => {
               const selected = index === activeIndex;
@@ -228,11 +270,13 @@ export function HeroSection() {
                   aria-selected={selected}
                   aria-label={`Go to slide ${index + 1}: ${slide.badge}`}
                   onClick={() => goToSlide(index)}
-                  className={`h-2 rounded-full transition-all motion-reduce:transition-none ${
-                    selected
-                      ? "w-7 bg-[#F97316]"
-                      : "w-2 bg-white/50 hover:bg-white/80"
-                  }`}
+                  style={{
+                    backgroundColor: selected
+                      ? "#F97316"
+                      : "rgba(255, 255, 255, 0.5)",
+                    width: selected ? "28px" : "8px",
+                  }}
+                  className="h-2 rounded-full transition-all motion-reduce:transition-none"
                 />
               );
             })}
@@ -242,27 +286,11 @@ export function HeroSection() {
             type="button"
             onClick={nextSlide}
             aria-label="Next slide"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-[#0F1E3D]/75 text-white sm:hidden"
+            style={{ backgroundColor: "rgba(15, 30, 61, 0.8)" }}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-white sm:hidden"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
-        </div>
-      </div>
-
-      {/* Storefront Trust Strip */}
-      <div className="relative z-20 border-t border-white/10 bg-[#0A1429]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-3 text-xs font-medium text-zinc-300 sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-2">
-            <Truck className="h-4 w-4 text-[#F97316]" aria-hidden="true" />
-            <span>Free shipping on orders ৳2,000+</span>
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <ShieldCheck
-              className="h-4 w-4 text-[#F97316]"
-              aria-hidden="true"
-            />
-            <span>Cash on Delivery (COD) nationwide</span>
-          </span>
         </div>
       </div>
     </section>
