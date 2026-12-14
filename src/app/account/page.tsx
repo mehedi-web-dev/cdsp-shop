@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AccountOverview } from "@/components/auth/AccountOverview";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
 export const metadata: Metadata = {
   title: "My Account — CDSP Shop",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function AccountPage() {
-  return <AccountOverview />;
+  return (
+    <ProtectedRoute>
+      <AccountOverview />
+    </ProtectedRoute>
+  );
 }

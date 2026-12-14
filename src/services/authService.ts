@@ -11,23 +11,34 @@ function getApiBaseUrl(): string {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!baseUrl) {
     throw new AuthServiceError(
-      "NEXT_PUBLIC_API_URL is not configured in .env.local."
+      "NEXT_PUBLIC_API_URL is not configured in .env.local.",
+      "CONFIG_ERROR"
     );
   }
   return baseUrl.replace(/\/+$/, "");
 }
 
+export type AuthErrorKind =
+  | "AUTH_ERROR"
+  | "VALIDATION_ERROR"
+  | "NETWORK_ERROR"
+  | "CONFIG_ERROR"
+  | "API_ERROR";
+
 export class AuthServiceError extends Error {
+  kind: AuthErrorKind;
   statusCode?: number;
   fieldErrors?: Record<string, string>;
 
   constructor(
     message: string,
+    kind: AuthErrorKind = "API_ERROR",
     statusCode?: number,
     fieldErrors?: Record<string, string>
   ) {
     super(message);
     this.name = "AuthServiceError";
+    this.kind = kind;
     this.statusCode = statusCode;
     this.fieldErrors = fieldErrors;
   }
@@ -43,6 +54,7 @@ async function requestJson<T>(
   try {
     response = await fetch(url, {
       ...options,
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...(options.headers ?? {}),
@@ -50,7 +62,8 @@ async function requestJson<T>(
     });
   } catch {
     throw new AuthServiceError(
-      "Unable to reach the authentication server. Ensure the backend is running on http://localhost:5000."
+      "Unable to reach the authentication server. Please check your connection.",
+      "NETWORK_ERROR"
     );
   }
 
@@ -75,8 +88,16 @@ async function requestJson<T>(
       }
     }
 
+    const kind: AuthErrorKind =
+      response.status === 401 || response.status === 403
+        ? "AUTH_ERROR"
+        : response.status === 400
+          ? "VALIDATION_ERROR"
+          : "API_ERROR";
+
     throw new AuthServiceError(
       message,
+      kind,
       response.status,
       Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined
     );
@@ -101,21 +122,22 @@ export async function loginUser(payload: LoginPayload): Promise<AuthResponse> {
   });
 }
 
-export async function fetchCurrentUser(token: string): Promise<User> {
-  const res = await requestJson<MeResponse>("/auth/me", {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  return res.data.user;
+export async function fetchCurrentUser(): Promise<User | null> {
+  try {
+    const res = await requestJson<MeResponse>("/auth/me", {
+      method: "GET",
+    });
+    return res.data.user;
+  } catch (error) {
+    if (error instanceof AuthServiceError && error.statusCode === 401) {
+      return null;
+    }
+    throw error;
+  }
 }
 
-/**
- * Clears the client-side session.
- * Note: The current backend does not issue HttpOnly cookies or expose a /auth/logout endpoint.
- */
 export async function logoutUser(): Promise<void> {
-  return Promise.resolve();
+  await requestJson<{ success: boolean; message?: string }>("/auth/logout", {
+    method: "POST",
+  });
 }

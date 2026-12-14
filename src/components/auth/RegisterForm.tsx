@@ -4,7 +4,8 @@ import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AuthServiceError, registerUser } from "@/services/authService";
+import { useAuth } from "@/context/AuthContext";
+import { AuthServiceError } from "@/services/authService";
 import { FormField } from "./FormField";
 import { PasswordInput } from "./PasswordInput";
 
@@ -13,6 +14,7 @@ const PHONE_REGEX = /^[+\d\s()-]{5,20}$/;
 
 export function RegisterForm() {
   const router = useRouter();
+  const { register } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -76,7 +78,7 @@ export function RegisterForm() {
 
     setIsSubmitting(true);
     try {
-      const response = await registerUser({
+      const response = await register({
         name: fullName.trim(),
         email: email.trim(),
         phone: phone.trim(),

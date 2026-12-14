@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { AuthServiceError, loginUser } from "@/services/authService";
+import { AuthServiceError } from "@/services/authService";
 import { FormField } from "./FormField";
 import { PasswordInput } from "./PasswordInput";
 
@@ -17,7 +17,7 @@ interface LoginFormProps {
 
 export function LoginForm({ registered = false }: LoginFormProps) {
   const router = useRouter();
-  const { setSession } = useAuth();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -58,13 +58,12 @@ export function LoginForm({ registered = false }: LoginFormProps) {
 
     setIsSubmitting(true);
     try {
-      const response = await loginUser({
+      await login({
         email: email.trim(),
         password,
       });
 
-      setSession(response.data.user, response.data.token);
-      setSuccessMessage(response.message || "Login successful.");
+      setSuccessMessage("Login successful.");
       router.push("/account");
     } catch (error) {
       if (error instanceof AuthServiceError) {
