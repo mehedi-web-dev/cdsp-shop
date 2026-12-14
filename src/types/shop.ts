@@ -50,3 +50,18 @@ export interface NavItem {
   href: string;
   badge?: string;
 }
+
+export interface HeroSlide {
+  id: string;
+  badge: string;
+  heading: string;
+  description: string;
+  imageUrl: string;
+  imageAlt: string;
+  ctaLabel: string;
+  ctaHref: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+  align?: "left" | "center";
+  overlayStrength?: "medium" | "strong";
+}
