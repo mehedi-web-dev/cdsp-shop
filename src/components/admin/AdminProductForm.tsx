@@ -1,6 +1,14 @@
 "use client";
 
-import { AlertCircle, ArrowLeft, Loader2, Plus, X } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Loader2,
+  Package,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +16,7 @@ import { FormField } from "@/components/auth/FormField";
 import {
   createAdminProduct,
   listAdminCategories,
+  listAdminProducts,
   updateAdminProduct,
 } from "@/services/adminService";
 import { AuthServiceError } from "@/services/authService";
@@ -15,9 +24,29 @@ import type {
   AdminCategory,
   AdminProduct,
   AdminProductPayload,
+  AdminRelatedProductRef,
 } from "@/types/admin";
+import { formatCurrency } from "@/utils/currency";
 import { SPORTS_PRODUCT_TYPES } from "@/data/shop";
 import { ImageUpload } from "./ImageUpload";
+
+function normalizeInitialRelatedProducts(
+  initialProduct?: AdminProduct
+): AdminRelatedProductRef[] {
+  const raw = initialProduct?.relatedProducts ?? [];
+  const seen = new Set<string>();
+  const normalized: AdminRelatedProductRef[] = [];
+
+  for (const entry of raw) {
+    if (!entry || typeof entry === "string") continue;
+    if (!entry._id || entry._id === initialProduct?._id || seen.has(entry._id)) {
+      continue;
+    }
+    seen.add(entry._id);
+    normalized.push(entry);
+  }
+  return normalized;
+}
 
 interface AdminProductFormProps {
   initialProduct?: AdminProduct;
@@ -70,6 +99,15 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
   );
   const [images, setImages] = useState<string[]>(initialProduct?.images ?? []);
   const [imageUrlInput, setImageUrlInput] = useState("");
+  const [selectedRelatedProducts, setSelectedRelatedProducts] = useState<
+    AdminRelatedProductRef[]
+  >(() => normalizeInitialRelatedProducts(initialProduct));
+  const [relatedSearch, setRelatedSearch] = useState("");
+  const [relatedCandidates, setRelatedCandidates] = useState<AdminProduct[]>([]);
+  const [isSearchingRelated, setIsSearchingRelated] = useState(false);
+  const [relatedSearchError, setRelatedSearchError] = useState<string | null>(
+    null
+  );
   const [isFeatured, setIsFeatured] = useState(
     initialProduct?.isFeatured ?? false
   );
@@ -95,6 +133,74 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      setIsSearchingRelated(true);
+      setRelatedSearchError(null);
+      listAdminProducts({
+        search: relatedSearch.trim() || undefined,
+        isActive: true,
+        limit: 12,
+        page: 1,
+      })
+        .then((res) => {
+          if (!active) return;
+          setRelatedCandidates(res.products);
+        })
+        .catch((error) => {
+          if (!active) return;
+          setRelatedSearchError(
+            error instanceof Error
+              ? error.message
+              : "Unable to search products."
+          );
+        })
+        .finally(() => {
+          if (active) setIsSearchingRelated(false);
+        });
+    }, 250);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [relatedSearch]);
+
+  const handleAddRelatedProduct = (candidate: AdminProduct) => {
+    if (candidate._id === initialProduct?._id) return;
+    if (selectedRelatedProducts.some((item) => item._id === candidate._id)) {
+      return;
+    }
+    if (selectedRelatedProducts.length >= 20) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        relatedProducts: "At most 20 related products can be selected.",
+      }));
+      return;
+    }
+    setFieldErrors((prev) => ({ ...prev, relatedProducts: "" }));
+    setSelectedRelatedProducts((prev) => [
+      ...prev,
+      {
+        _id: candidate._id,
+        name: candidate.name,
+        slug: candidate.slug,
+        sku: candidate.sku,
+        price: candidate.price,
+        images: candidate.images,
+        isActive: candidate.isActive,
+      },
+    ]);
+  };
+
+  const handleRemoveRelatedProduct = (id: string) => {
+    setFieldErrors((prev) => ({ ...prev, relatedProducts: "" }));
+    setSelectedRelatedProducts((prev) =>
+      prev.filter((item) => item._id !== id)
+    );
+  };
 
   const handleAddImage = () => {
     const trimmed = imageUrlInput.trim();
@@ -196,6 +302,7 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
       tags,
       sizes,
       colors,
+      relatedProducts: selectedRelatedProducts.map((item) => item._id),
       isFeatured,
       isActive,
     };
@@ -586,6 +693,163 @@ export function AdminProductForm({ initialProduct }: AdminProductFormProps) {
               ))}
             </div>
           )}
+        </div>
+
+        {/* Related Products (Manual Recommendations) */}
+        <div className="space-y-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                Manual Related Products ({selectedRelatedProducts.length}/20)
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Selected active products appear first in &ldquo;You May Also
+                Like&rdquo;, followed by automatic category/tag matches.
+              </p>
+            </div>
+          </div>
+
+          {fieldErrors.relatedProducts && (
+            <p
+              role="alert"
+              className="text-xs font-medium text-rose-600 dark:text-rose-400"
+            >
+              {fieldErrors.relatedProducts}
+            </p>
+          )}
+
+          {selectedRelatedProducts.length > 0 && (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {selectedRelatedProducts.map((item) => (
+                <div
+                  key={item._id}
+                  className="flex items-center justify-between gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-2.5 text-xs dark:border-emerald-900/70 dark:bg-emerald-950/20"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+                      {item.images?.[0] ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.images[0]}
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <Package className="h-4 w-4 text-zinc-400" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-zinc-950 dark:text-white">
+                        {item.name}
+                      </p>
+                      <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {item.sku ? `${item.sku} • ` : ""}
+                        {item.price != null ? formatCurrency(item.price) : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveRelatedProduct(item._id)}
+                    aria-label={`Remove related product ${item.name}`}
+                    className="shrink-0 rounded-lg p-1 text-zinc-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={relatedSearch}
+              onChange={(e) => setRelatedSearch(e.target.value)}
+              placeholder="Search active products to add as recommendations..."
+              aria-label="Search related products"
+              className="h-10 w-full rounded-xl border border-zinc-300 bg-white pl-9 pr-3 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+            />
+          </div>
+
+          {relatedSearchError && (
+            <p className="text-xs text-rose-600 dark:text-rose-400">
+              {relatedSearchError}
+            </p>
+          )}
+
+          <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-2xl border border-zinc-200 bg-stone-50/70 p-2 dark:border-zinc-800 dark:bg-zinc-950/60">
+            {isSearchingRelated ? (
+              <div className="flex items-center justify-center gap-2 py-4 text-xs text-zinc-500">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Searching active products...</span>
+              </div>
+            ) : (
+              (() => {
+                const selectedIds = new Set(
+                  selectedRelatedProducts.map((p) => p._id)
+                );
+                const available = relatedCandidates.filter(
+                  (c) =>
+                    c.isActive &&
+                    c._id !== initialProduct?._id &&
+                    !selectedIds.has(c._id)
+                );
+
+                if (available.length === 0) {
+                  return (
+                    <p className="py-3 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                      No matching active products available to add.
+                    </p>
+                  );
+                }
+
+                return available.map((candidate) => (
+                  <div
+                    key={candidate._id}
+                    className="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2 text-xs shadow-2xs dark:bg-zinc-900"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-stone-100 dark:border-zinc-700 dark:bg-zinc-800">
+                        {candidate.images?.[0] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={candidate.images[0]}
+                            alt={candidate.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Package className="h-4 w-4 text-zinc-400" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-zinc-950 dark:text-white">
+                          {candidate.name}
+                        </p>
+                        <p className="truncate text-[11px] text-zinc-500">
+                          {candidate.sku} • {formatCurrency(candidate.price)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={selectedRelatedProducts.length >= 20}
+                      onClick={() => handleAddRelatedProduct(candidate)}
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-zinc-300 bg-stone-50 px-3 font-semibold text-zinc-900 transition-colors hover:bg-zinc-950 hover:text-white disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-white dark:hover:text-zinc-950"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add</span>
+                    </button>
+                  </div>
+                ));
+              })()
+            )}
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-6 pt-1">

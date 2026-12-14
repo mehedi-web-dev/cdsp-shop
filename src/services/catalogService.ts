@@ -153,6 +153,37 @@ export async function fetchStorefrontProductBySlug(
   return json.data?.product ? mapApiProduct(json.data.product) : null;
 }
 
+export async function getRelatedProducts(
+  productId: string,
+  limit = 8
+): Promise<Product[]> {
+  const safeLimit = Math.min(20, Math.max(1, Math.trunc(limit)));
+  const res = await fetch(
+    `${getApiBaseUrl()}/products/${encodeURIComponent(productId)}/related?limit=${safeLimit}`,
+    { cache: "no-store" }
+  );
+
+  if (res.status === 404) {
+    return [];
+  }
+  if (!res.ok) {
+    throw new Error("Unable to load related products.");
+  }
+
+  const json = (await res.json()) as {
+    data?: { products?: ApiProduct[] };
+  };
+
+  const seen = new Set<string>([productId]);
+  const mapped: Product[] = [];
+  for (const item of json.data?.products ?? []) {
+    if (!item?._id || seen.has(item._id)) continue;
+    seen.add(item._id);
+    mapped.push(mapApiProduct(item));
+  }
+  return mapped;
+}
+
 export async function fetchStorefrontCategories(): Promise<Category[]> {
   const res = await fetch(`${getApiBaseUrl()}/categories`, {
     cache: "no-store",

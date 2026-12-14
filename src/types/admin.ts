@@ -25,6 +25,16 @@ export interface AdminProductCategoryRef {
   slug: string;
 }
 
+export interface AdminRelatedProductRef {
+  _id: string;
+  name: string;
+  slug: string;
+  sku?: string;
+  price?: number;
+  images?: string[];
+  isActive?: boolean;
+}
+
 export interface AdminProduct {
   _id: string;
   name: string;
@@ -44,6 +54,7 @@ export interface AdminProduct {
   gender?: string;
   productType?: string;
   material?: string;
+  relatedProducts?: (AdminRelatedProductRef | string)[];
   isFeatured: boolean;
   isActive: boolean;
   createdAt?: string;
@@ -68,6 +79,7 @@ export interface AdminProductPayload {
   gender?: string;
   productType?: string;
   material?: string;
+  relatedProducts?: string[];
   isFeatured?: boolean;
   isActive?: boolean;
 }

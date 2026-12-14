@@ -15,11 +15,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useShop } from "@/context/ShopContext";
 import { CATEGORIES } from "@/data/shop";
 import { AuthServiceError } from "@/services/authService";
+import { getRelatedProducts } from "@/services/catalogService";
 import type { Product } from "@/types/shop";
 import { formatCurrency } from "@/utils/currency";
 import { ProductCard } from "./ProductCard";
@@ -27,7 +28,7 @@ import { ProductVisual } from "./ProductVisual";
 
 interface ProductDetailsViewProps {
   product: Product;
-  relatedProducts: Product[];
+  relatedProducts?: Product[];
 }
 
 const GALLERY_VIEWS = [
@@ -38,7 +39,7 @@ const GALLERY_VIEWS = [
 
 export function ProductDetailsView({
   product,
-  relatedProducts,
+  relatedProducts: initialRelatedProducts,
 }: ProductDetailsViewProps) {
   const router = useRouter();
   const { user, isAuthenticated, isLoading: isAuthLoading, refreshUser } =
@@ -57,6 +58,48 @@ export function ProductDetailsView({
   const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [needsAuth, setNeedsAuth] = useState(false);
+
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>(
+    initialRelatedProducts ?? []
+  );
+  const [isRelatedLoading, setIsRelatedLoading] = useState(
+    !initialRelatedProducts
+  );
+  const [relatedError, setRelatedError] = useState<string | null>(null);
+  const [relatedReloadKey, setRelatedReloadKey] = useState(0);
+
+  const retryRelated = useCallback(() => {
+    setIsRelatedLoading(true);
+    setRelatedError(null);
+    setRelatedReloadKey((k) => k + 1);
+  }, []);
+
+  useEffect(() => {
+    if (initialRelatedProducts) return;
+    let active = true;
+
+    getRelatedProducts(product.id, 8)
+      .then((items) => {
+        if (!active) return;
+        setRelatedProducts(items);
+        setRelatedError(null);
+      })
+      .catch((error) => {
+        if (!active) return;
+        setRelatedError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load related products."
+        );
+      })
+      .finally(() => {
+        if (active) setIsRelatedLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [product.id, initialRelatedProducts, relatedReloadKey]);
 
   const wishlisted = wishlistIds.includes(product.id);
   const categoryObj = CATEGORIES.find((c) => c.name === product.category);
@@ -618,7 +661,7 @@ export function ProductDetailsView({
       </div>
 
       {/* Related Products */}
-      {relatedProducts.length > 0 && (
+      {(isRelatedLoading || relatedProducts.length > 0 || relatedError) && (
         <section
           aria-labelledby="related-heading"
           className="mt-16 border-t border-zinc-200 pt-12 dark:border-zinc-800"
@@ -626,13 +669,13 @@ export function ProductDetailsView({
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
-                You May Also Like
+                Recommended For You
               </p>
               <h2
                 id="related-heading"
                 className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white"
               >
-                Related Products
+                You May Also Like
               </h2>
             </div>
             <Link
@@ -643,19 +686,55 @@ export function ProductDetailsView({
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {relatedProducts.map((item) => (
-              <ProductCard
-                key={item.id}
-                product={item}
-                isWishlisted={wishlistIds.includes(item.id)}
-                onToggleWishlist={toggleWishlist}
-                onAddToCart={(id, qty, variant) =>
-                  addToCart(id, qty ?? 1, variant)
-                }
-              />
-            ))}
-          </div>
+          {isRelatedLoading ? (
+            <div
+              aria-label="Loading related products"
+              className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60"
+                >
+                  <div className="h-56 animate-pulse bg-zinc-100 dark:bg-zinc-800" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-3 w-20 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+                    <div className="h-4 w-3/4 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+                    <div className="h-3 w-full animate-pulse rounded bg-zinc-100 dark:bg-zinc-800" />
+                    <div className="h-10 w-full animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : relatedError ? (
+            <div
+              role="alert"
+              className="mt-8 flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-stone-50 px-5 py-4 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400"
+            >
+              <span>{relatedError}</span>
+              <button
+                type="button"
+                onClick={retryRelated}
+                className="font-semibold text-zinc-950 underline dark:text-white"
+              >
+                Retry
+              </button>
+            </div>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {relatedProducts.map((item) => (
+                <ProductCard
+                  key={item.id}
+                  product={item}
+                  isWishlisted={wishlistIds.includes(item.id)}
+                  onToggleWishlist={toggleWishlist}
+                  onAddToCart={(id, qty, variant) =>
+                    addToCart(id, qty ?? 1, variant)
+                  }
+                />
+              ))}
+            </div>
+          )}
         </section>
       )}
     </div>
