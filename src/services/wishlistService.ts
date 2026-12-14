@@ -1,4 +1,5 @@
 import { AuthServiceError } from "@/services/authService";
+import type { BackendValidationIssue } from "@/types/auth";
 import type { WishlistData, WishlistResponse } from "@/types/cart";
 
 function getApiBaseUrl(): string {
@@ -43,16 +44,40 @@ async function requestWishlist(
   }
 
   if (!response.ok) {
-    const message =
+    const fieldErrors: Record<string, string> = {};
+    const detailMessages: string[] = [];
+
+    if (Array.isArray(data?.errors)) {
+      for (const issue of data.errors as BackendValidationIssue[]) {
+        if (issue?.path && issue?.message) {
+          fieldErrors[issue.path] = issue.message;
+          detailMessages.push(`${issue.path}: ${issue.message}`);
+        }
+      }
+    }
+
+    const baseMessage =
       (typeof data?.message === "string" && data.message) ||
       `Wishlist request failed with status ${response.status}`;
+
+    const message =
+      detailMessages.length > 0
+        ? detailMessages.join(" • ")
+        : baseMessage;
+
     const kind =
       response.status === 401 || response.status === 403
         ? "AUTH_ERROR"
         : response.status === 400
           ? "VALIDATION_ERROR"
           : "API_ERROR";
-    throw new AuthServiceError(message, kind, response.status);
+
+    throw new AuthServiceError(
+      message,
+      kind,
+      response.status,
+      Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined
+    );
   }
 
   return (data as unknown as WishlistResponse).data.wishlist;

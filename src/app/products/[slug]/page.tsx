@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetailsView } from "@/components/ProductDetailsView";
-import { PRODUCTS } from "@/data/shop";
+import {
+  fetchStorefrontProductBySlug,
+  fetchStorefrontProducts,
+} from "@/services/catalogService";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({ slug: product.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -13,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const product = await fetchStorefrontProductBySlug(slug).catch(() => null);
 
   if (!product) {
     return { title: "Product Not Found — CDSP Shop" };
@@ -31,16 +32,19 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const [product, allProducts] = await Promise.all([
+    fetchStorefrontProductBySlug(slug).catch(() => null),
+    fetchStorefrontProducts({ limit: 12 }).catch(() => []),
+  ]);
 
   if (!product) {
     notFound();
   }
 
-  const sameCategory = PRODUCTS.filter(
+  const sameCategory = allProducts.filter(
     (p) => p.id !== product.id && p.category === product.category
   );
-  const others = PRODUCTS.filter(
+  const others = allProducts.filter(
     (p) => p.id !== product.id && p.category !== product.category
   );
   const relatedProducts = [...sameCategory, ...others].slice(0, 4);

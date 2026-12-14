@@ -27,6 +27,8 @@ export interface Product {
   colors: string[];
   description: string;
   inStock: boolean;
+  stock?: number;
+  images?: string[];
   visualType:
     | "headphones"
     | "watch"

@@ -1,7 +1,13 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useShop } from "@/context/ShopContext";
-import { PRODUCTS } from "@/data/shop";
+import {
+  fetchStorefrontCategories,
+  fetchStorefrontProducts,
+} from "@/services/catalogService";
+import type { Category, Product } from "@/types/shop";
 import { CategorySection } from "./CategorySection";
 import { FeaturedProducts } from "./FeaturedProducts";
 import { HeroSection } from "./HeroSection";
@@ -10,46 +16,92 @@ import { PromotionalBanner } from "./PromotionalBanner";
 
 export function ShopHomepage() {
   const { wishlistIds, toggleWishlist, addToCart } = useShop();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const featuredProducts = PRODUCTS.filter((p) => p.section === "featured");
-  const newArrivals = PRODUCTS.filter((p) => p.section === "new-arrivals");
-  const bestSellers = PRODUCTS.filter((p) => p.section === "best-sellers");
+  useEffect(() => {
+    let active = true;
+
+    Promise.all([
+      fetchStorefrontProducts({ limit: 50 }),
+      fetchStorefrontCategories(),
+    ])
+      .then(([liveProducts, liveCategories]) => {
+        if (!active) return;
+        setProducts(liveProducts);
+        setCategories(liveCategories);
+      })
+      .catch(() => {
+        // Leave empty if backend is unreachable
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const featuredProducts = products
+    .filter((p) => p.section === "featured")
+    .slice(0, 4);
+  const newArrivals = products.slice(0, 4);
+  const bestSellers = products.slice(0, 4);
 
   return (
     <>
       <HeroSection />
-      <CategorySection />
-      <FeaturedProducts
-        id="featured"
-        eyebrow="Editor's Picks"
-        title="Featured Products"
-        subtitle="Standout essentials designed for daily performance and timeless style."
-        products={featuredProducts}
-        wishlistIds={wishlistIds}
-        onToggleWishlist={toggleWishlist}
-        onAddToCart={addToCart}
-      />
-      <FeaturedProducts
-        id="new-arrivals"
-        eyebrow="Just Landed"
-        title="New Arrivals"
-        subtitle="Fresh releases across workspace, audio, apparel, and modern home."
-        products={newArrivals}
-        wishlistIds={wishlistIds}
-        onToggleWishlist={toggleWishlist}
-        onAddToCart={addToCart}
-      />
-      <PromotionalBanner />
-      <FeaturedProducts
-        id="best-sellers"
-        eyebrow="Customer Favorites"
-        title="Best-Selling Products"
-        subtitle="Top-rated gear loved by thousands of CDSP Shop customers."
-        products={bestSellers}
-        wishlistIds={wishlistIds}
-        onToggleWishlist={toggleWishlist}
-        onAddToCart={addToCart}
-      />
+      {categories.length > 0 && <CategorySection categories={categories} />}
+
+      {isLoading ? (
+        <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-16 text-sm text-zinc-500">
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+          <span>Loading products...</span>
+        </div>
+      ) : (
+        <>
+          {featuredProducts.length > 0 && (
+            <FeaturedProducts
+              id="featured"
+              eyebrow="Editor's Picks"
+              title="Featured Products"
+              subtitle="Standout essentials designed for daily performance and timeless style."
+              products={featuredProducts}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={toggleWishlist}
+              onAddToCart={addToCart}
+            />
+          )}
+          {newArrivals.length > 0 && (
+            <FeaturedProducts
+              id="new-arrivals"
+              eyebrow="Just Landed"
+              title="New Arrivals"
+              subtitle="Fresh releases across workspace, audio, apparel, and modern home."
+              products={newArrivals}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={toggleWishlist}
+              onAddToCart={addToCart}
+            />
+          )}
+          <PromotionalBanner />
+          {bestSellers.length > 0 && (
+            <FeaturedProducts
+              id="best-sellers"
+              eyebrow="Customer Favorites"
+              title="Best-Selling Products"
+              subtitle="Top-rated gear loved by CDSP Shop customers."
+              products={bestSellers}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={toggleWishlist}
+              onAddToCart={addToCart}
+            />
+          )}
+        </>
+      )}
+
       <Newsletter />
     </>
   );

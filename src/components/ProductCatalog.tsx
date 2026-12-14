@@ -11,8 +11,8 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useShop } from "@/context/ShopContext";
-import { CATEGORIES } from "@/data/shop";
-import type { Product } from "@/types/shop";
+import { CATEGORIES as DEFAULT_CATEGORIES } from "@/data/shop";
+import type { Category, Product } from "@/types/shop";
 import { ProductCard } from "./ProductCard";
 
 type SortOption = "newest" | "price-asc" | "price-desc";
@@ -23,6 +23,7 @@ interface ProductCatalogProps {
   title: string;
   description: string;
   products: Product[];
+  categories?: Category[];
   showCategoryFilter?: boolean;
   initialQuery?: string;
   itemsPerPage?: number;
@@ -40,6 +41,7 @@ export function ProductCatalog({
   title,
   description,
   products,
+  categories = DEFAULT_CATEGORIES,
   showCategoryFilter = true,
   initialQuery = "",
   itemsPerPage = 8,
@@ -200,7 +202,7 @@ export function ProductCatalog({
                   className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
                 >
                   <option value="all">All Categories</option>
-                  {CATEGORIES.map((cat) => (
+                  {categories.map((cat) => (
                     <option key={cat.id} value={cat.name}>
                       {cat.name}
                     </option>

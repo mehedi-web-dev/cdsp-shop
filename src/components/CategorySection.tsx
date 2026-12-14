@@ -8,7 +8,7 @@ import {
   Watch,
 } from "lucide-react";
 import Link from "next/link";
-import { CATEGORIES } from "@/data/shop";
+import { CATEGORIES as DEFAULT_CATEGORIES } from "@/data/shop";
 import type { Category } from "@/types/shop";
 
 const ICON_MAP: Record<Category["iconName"], typeof Headphones> = {
@@ -20,7 +20,13 @@ const ICON_MAP: Record<Category["iconName"], typeof Headphones> = {
   Backpack,
 };
 
-export function CategorySection() {
+interface CategorySectionProps {
+  categories?: Category[];
+}
+
+export function CategorySection({
+  categories = DEFAULT_CATEGORIES,
+}: CategorySectionProps) {
   return (
     <section
       id="categories"
@@ -49,7 +55,7 @@ export function CategorySection() {
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {CATEGORIES.map((category) => {
+        {categories.map((category) => {
           const Icon = ICON_MAP[category.iconName];
           return (
             <Link

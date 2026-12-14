@@ -108,9 +108,21 @@ export function ProductCard({
         <Link
           href={`/products/${product.slug}`}
           aria-label={`View ${product.name}`}
-          className="flex h-full w-full items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+          className="flex h-full w-full items-center justify-center overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
         >
-          <ProductVisual type={product.visualType} accentColor={selectedColor} />
+          {product.images?.[0] ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={product.images[0]}
+              alt={product.name}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <ProductVisual
+              type={product.visualType}
+              accentColor={selectedColor}
+            />
+          )}
         </Link>
       </div>
 

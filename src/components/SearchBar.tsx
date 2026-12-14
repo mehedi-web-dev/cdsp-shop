@@ -3,8 +3,9 @@
 import { Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { PRODUCTS } from "@/data/shop";
+import { useEffect, useState } from "react";
+import { fetchStorefrontProducts } from "@/services/catalogService";
+import type { Product } from "@/types/shop";
 
 interface SearchBarProps {
   className?: string;
@@ -15,15 +16,29 @@ export function SearchBar({ className = "", onSelectProduct }: SearchBarProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
+  const [results, setResults] = useState<Product[]>([]);
 
-  const results = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return [];
-    return PRODUCTS.filter(
-      (item) =>
-        item.name.toLowerCase().includes(trimmed) ||
-        item.category.toLowerCase().includes(trimmed)
-    ).slice(0, 5);
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    let active = true;
+    const timer = setTimeout(() => {
+      fetchStorefrontProducts({ search: trimmed, limit: 5 })
+        .then((items) => {
+          if (active) setResults(items);
+        })
+        .catch(() => {
+          if (active) setResults([]);
+        });
+    }, 200);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [query]);
 
   const showDropdown = focused && query.trim().length > 0;
@@ -50,17 +65,24 @@ export function SearchBar({ className = "", onSelectProduct }: SearchBarProps) {
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            const val = e.target.value;
+            setQuery(val);
+            if (!val.trim()) setResults([]);
+          }}
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 150)}
-          placeholder="Search headphones, desks, apparel..."
+          placeholder="Search headphones, lamps, apparel..."
           aria-label="Search products"
           className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pl-10 pr-9 text-sm text-zinc-900 placeholder:text-zinc-500 transition-all focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-zinc-400 dark:focus:bg-zinc-950"
         />
         {query.length > 0 && (
           <button
             type="button"
-            onClick={() => setQuery("")}
+            onClick={() => {
+              setQuery("");
+              setResults([]);
+            }}
             aria-label="Clear search"
             className="absolute right-2.5 rounded-full p-1 text-zinc-400 transition-colors hover:bg-zinc-200 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           >

@@ -152,21 +152,30 @@ export function ProductDetailsView({
               </span>
             )}
 
-            <div
-              className={`transition-transform duration-300 ${
-                activeView === 1
-                  ? "scale-110 -rotate-3"
-                  : activeView === 2
-                    ? "scale-95 rotate-3"
-                    : "scale-100"
-              }`}
-            >
-              <ProductVisual
-                type={product.visualType}
-                accentColor={selectedColor}
-                className="h-56 w-72 sm:h-64 sm:w-80"
+            {product.images?.[activeView] || product.images?.[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={product.images[activeView] ?? product.images[0]}
+                alt={product.name}
+                className="h-full w-full rounded-2xl object-cover"
               />
-            </div>
+            ) : (
+              <div
+                className={`transition-transform duration-300 ${
+                  activeView === 1
+                    ? "scale-110 -rotate-3"
+                    : activeView === 2
+                      ? "scale-95 rotate-3"
+                      : "scale-100"
+                }`}
+              >
+                <ProductVisual
+                  type={product.visualType}
+                  accentColor={selectedColor}
+                  className="h-56 w-72 sm:h-64 sm:w-80"
+                />
+              </div>
+            )}
 
             <span className="absolute bottom-4 right-5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-zinc-600 backdrop-blur-sm dark:bg-zinc-950/80 dark:text-zinc-300">
               {GALLERY_VIEWS[activeView].label}
