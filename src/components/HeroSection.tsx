@@ -182,9 +182,15 @@ export function HeroSection() {
                     <span>{slide.badge}</span>
                   </div>
 
-                  <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]">
-                    {slide.heading}
-                  </h1>
+                  {isActive ? (
+                    <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+                      {slide.heading}
+                    </h1>
+                  ) : (
+                    <h2 className="text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+                      {slide.heading}
+                    </h2>
+                  )}
 
                   <p className="text-sm leading-relaxed text-zinc-200 sm:text-base lg:text-lg">
                     {slide.description}

@@ -20,6 +20,8 @@ export interface Product {
   name: string;
   slug: string;
   category: string;
+  categoryId?: string;
+  categorySlug?: string;
   price: number;
   originalPrice?: number;
   rating: number;
@@ -34,7 +36,9 @@ export interface Product {
   material?: string;
   description: string;
   inStock: boolean;
+  isActive?: boolean;
   stock?: number;
+  createdAt?: string;
   images?: string[];
   visualType:
     | "headphones"

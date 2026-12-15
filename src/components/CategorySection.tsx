@@ -78,9 +78,12 @@ export function CategorySection({
                   <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                     {category.tagline}
                   </p>
-                  <p className="mt-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                    {category.itemCount} products
-                  </p>
+                  {category.itemCount > 0 && (
+                    <p className="mt-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      {category.itemCount}{" "}
+                      {category.itemCount === 1 ? "product" : "products"}
+                    </p>
+                  )}
                 </div>
               </div>
 

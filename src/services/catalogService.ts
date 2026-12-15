@@ -30,6 +30,7 @@ interface ApiProduct {
   material?: string;
   isFeatured?: boolean;
   isActive?: boolean;
+  createdAt?: string;
 }
 
 function inferVisualType(categoryName: string, slug: string): Product["visualType"] {
@@ -66,10 +67,15 @@ const ACCENT_CLASSES = [
 ];
 
 export function mapApiProduct(p: ApiProduct): Product {
-  const categoryName =
-    typeof p.category === "object" && p.category
-      ? p.category.name
-      : "General";
+  const categoryObj =
+    typeof p.category === "object" && p.category ? p.category : null;
+  const categoryName = categoryObj ? categoryObj.name : "General";
+  const categoryId = categoryObj
+    ? categoryObj._id
+    : typeof p.category === "string"
+      ? p.category
+      : undefined;
+  const categorySlug = categoryObj ? categoryObj.slug : undefined;
   const hasDiscount =
     p.compareAtPrice != null && p.compareAtPrice > p.price;
 
@@ -78,6 +84,8 @@ export function mapApiProduct(p: ApiProduct): Product {
     name: p.name,
     slug: p.slug,
     category: categoryName,
+    categoryId,
+    categorySlug,
     price: p.price,
     originalPrice:
       p.compareAtPrice != null && p.compareAtPrice > p.price
@@ -95,7 +103,9 @@ export function mapApiProduct(p: ApiProduct): Product {
     material: p.material || "",
     description: p.shortDescription || p.description,
     inStock: Boolean(p.isActive ?? true) && p.stock > 0,
+    isActive: p.isActive ?? true,
     stock: p.stock,
+    createdAt: p.createdAt,
     images: p.images ?? [],
     visualType: inferVisualType(categoryName, p.slug),
     section: p.isFeatured ? "featured" : "new-arrivals",

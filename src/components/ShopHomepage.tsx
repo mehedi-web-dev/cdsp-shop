@@ -54,16 +54,36 @@ export function ShopHomepage() {
     }
   }, [isLoading]);
 
-  const featuredProducts = products
+  const activeProducts = products.filter((p) => p.isActive !== false);
+
+  const categoriesWithCounts = categories.map((cat) => {
+    const count = activeProducts.filter(
+      (p) =>
+        (p.categoryId && p.categoryId === cat.id) ||
+        (p.categorySlug && p.categorySlug === cat.slug) ||
+        p.category === cat.name
+    ).length;
+    return { ...cat, itemCount: count };
+  });
+
+  const featuredProducts = activeProducts
     .filter((p) => p.section === "featured")
     .slice(0, 4);
-  const newArrivals = products.slice(0, 4);
-  const bestSellers = products.slice(0, 4);
+
+  const newArrivals = [...activeProducts]
+    .sort((a, b) => {
+      const aTime = a.createdAt ? Date.parse(a.createdAt) : 0;
+      const bTime = b.createdAt ? Date.parse(b.createdAt) : 0;
+      return bTime - aTime;
+    })
+    .slice(0, 4);
 
   return (
     <>
       <HeroSection />
-      {categories.length > 0 && <CategorySection categories={categories} />}
+      {categoriesWithCounts.length > 0 && (
+        <CategorySection categories={categoriesWithCounts} />
+      )}
 
       {isLoading ? (
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-16 text-sm text-zinc-500">
@@ -97,18 +117,6 @@ export function ShopHomepage() {
             />
           )}
           <PromotionalBanner />
-          {bestSellers.length > 0 && (
-            <FeaturedProducts
-              id="best-sellers"
-              eyebrow="Customer Favorites"
-              title="Best-Selling Products"
-              subtitle="Top-rated gear loved by CDSP Shop customers."
-              products={bestSellers}
-              wishlistIds={wishlistIds}
-              onToggleWishlist={toggleWishlist}
-              onAddToCart={addToCart}
-            />
-          )}
         </>
       )}
 
