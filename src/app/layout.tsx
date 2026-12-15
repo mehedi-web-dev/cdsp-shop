@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { PwaRegister } from "@/components/PwaRegister";
 import { StorefrontShell } from "@/components/StorefrontShell";
 import { AuthProvider } from "@/context/AuthContext";
 import { ShopProvider } from "@/context/ShopContext";
@@ -19,6 +20,16 @@ export const metadata: Metadata = {
   title: "CDSP Shop — Modern Everyday Essentials",
   description:
     "Curated audio, workspace gear, apparel, and home essentials at CDSP Shop.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "CDSP Shop",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0F1E3D",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -28,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <PwaRegister />
         <AuthProvider>
           <ShopProvider>
             <StorefrontShell>{children}</StorefrontShell>
