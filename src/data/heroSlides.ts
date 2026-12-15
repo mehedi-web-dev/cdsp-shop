@@ -43,7 +43,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1600&q=85",
     imageAlt: "Minimalist everyday carry backpack in natural light",
     ctaLabel: "Shop Fashion",
-    ctaHref: "/categories/fashion",
+    ctaHref: "/categories/fashion-apparel",
     secondaryCtaLabel: "Featured Picks",
     secondaryCtaHref: "/#featured",
     align: "left",
