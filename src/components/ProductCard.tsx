@@ -126,15 +126,29 @@ export function ProductCard({
     Limited: "bg-amber-600 text-white",
   };
 
+  const discountPercent =
+    product.originalPrice && product.originalPrice > product.price
+      ? Math.round(
+          ((product.originalPrice - product.price) / product.originalPrice) *
+            100
+        )
+      : null;
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700">
       {/* Studio visual container */}
-      <div className="relative flex h-56 items-center justify-center bg-gradient-to-br from-stone-100 to-zinc-100 p-6 text-zinc-800 dark:from-zinc-900 dark:to-zinc-800/80 dark:text-zinc-200">
+      <div
+        className={`relative flex h-56 items-center justify-center overflow-hidden bg-gradient-to-br from-stone-100 to-zinc-100 text-zinc-800 dark:from-zinc-900 dark:to-zinc-800/80 dark:text-zinc-200 ${
+          product.images?.[0] ? "" : "p-6"
+        }`}
+      >
         {product.badge && (
           <span
-            className={`absolute left-3.5 top-3.5 z-10 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${badgeStyles[product.badge]}`}
+            className={`absolute left-3.5 top-3.5 z-10 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide shadow-xs ${badgeStyles[product.badge]}`}
           >
-            {product.badge}
+            {product.badge === "Sale" && discountPercent
+              ? `-${discountPercent}%`
+              : product.badge}
           </span>
         )}
 
@@ -180,8 +194,11 @@ export function ProductCard({
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
           <div className="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-            <span>{product.category}</span>
-            <span className="inline-flex items-center gap-1 font-medium text-zinc-700 dark:text-zinc-300">
+            <span className="truncate">
+              {product.category}
+              {product.brand ? ` · ${product.brand}` : ""}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 font-medium text-zinc-700 dark:text-zinc-300">
               <Star
                 className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
                 aria-hidden="true"

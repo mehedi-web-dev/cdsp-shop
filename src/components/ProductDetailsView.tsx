@@ -575,7 +575,7 @@ export function ProductDetailsView({
                   type="button"
                   disabled={!product.inStock || isAdding || missingVariantSelection}
                   onClick={() => void handleAddToCart()}
-                  className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
+                  className={`inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 sm:px-7 sm:text-sm ${
                     !product.inStock || missingVariantSelection
                       ? "cursor-not-allowed bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-500"
                       : justAdded

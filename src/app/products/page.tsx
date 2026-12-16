@@ -34,7 +34,7 @@ export default async function ProductsPage({
       categories={categories}
       showCategoryFilter={true}
       initialQuery={q ?? ""}
-      itemsPerPage={8}
+      itemsPerPage={12}
     />
   );
 }

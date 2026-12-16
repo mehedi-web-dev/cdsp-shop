@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useShop } from "@/context/ShopContext";
 import {
@@ -8,6 +7,7 @@ import {
   fetchStorefrontProducts,
 } from "@/services/catalogService";
 import type { Category, Product } from "@/types/shop";
+import { CatalogSkeleton } from "./CatalogSkeleton";
 import { CategorySection } from "./CategorySection";
 import { FeaturedProducts } from "./FeaturedProducts";
 import { HeroSection } from "./HeroSection";
@@ -24,7 +24,7 @@ export function ShopHomepage() {
     let active = true;
 
     Promise.all([
-      fetchStorefrontProducts({ limit: 50 }),
+      fetchStorefrontProducts({ limit: 100 }),
       fetchStorefrontCategories(),
     ])
       .then(([liveProducts, liveCategories]) => {
@@ -86,10 +86,7 @@ export function ShopHomepage() {
       )}
 
       {isLoading ? (
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-16 text-sm text-zinc-500">
-          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-          <span>Loading products...</span>
-        </div>
+        <CatalogSkeleton />
       ) : (
         <>
           {featuredProducts.length > 0 && (
